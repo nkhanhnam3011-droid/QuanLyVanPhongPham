@@ -149,6 +149,9 @@
     <EmbeddedResource Include="Forms\frmBaoGia.resx">
       <DependentUpon>frmBaoGia.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\frmDangNhap.resx">
+      <DependentUpon>frmDangNhap.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\frmDonBan.resx">
       <DependentUpon>frmDonBan.cs</DependentUpon>
     </EmbeddedResource>

@@ -83,6 +83,7 @@
             this.txtNguoiLap = new System.Windows.Forms.TextBox();
             this.txtMaCT = new System.Windows.Forms.TextBox();
             this.grpChiTiet = new System.Windows.Forms.GroupBox();
+            this.txtTongTien = new System.Windows.Forms.TextBox();
             this.btnThemDong = new System.Windows.Forms.Button();
             this.label17 = new System.Windows.Forms.Label();
             this.label15 = new System.Windows.Forms.Label();
@@ -102,7 +103,7 @@
             this.btnKhachDatHang = new System.Windows.Forms.Button();
             this.btnChuyenDonBan = new System.Windows.Forms.Button();
             this.btnHuy = new System.Windows.Forms.Button();
-            this.txtTongTien = new System.Windows.Forms.TextBox();
+            this.btnDong = new System.Windows.Forms.Button();
             this.flpPhien.SuspendLayout();
             this.mnuChinh.SuspendLayout();
             this.grpDanhSach.SuspendLayout();
@@ -440,6 +441,7 @@
             this.btnLoc.TabIndex = 14;
             this.btnLoc.Text = "Lọc";
             this.btnLoc.UseVisualStyleBackColor = false;
+            this.btnLoc.Click += new System.EventHandler(this.btnLoc_Click);
             // 
             // btnLamMoi
             // 
@@ -453,6 +455,7 @@
             this.btnLamMoi.TabIndex = 13;
             this.btnLamMoi.Text = "Làm mới";
             this.btnLamMoi.UseVisualStyleBackColor = true;
+            this.btnLamMoi.Click += new System.EventHandler(this.btnLamMoi_Click);
             // 
             // txtTuKhoa
             // 
@@ -466,8 +469,8 @@
             // 
             this.dgvBaoGia.AllowUserToAddRows = false;
             this.dgvBaoGia.AllowUserToDeleteRows = false;
-            this.dgvBaoGia.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
+            this.dgvBaoGia.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvBaoGia.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvBaoGia.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -481,6 +484,7 @@
             this.dgvBaoGia.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvBaoGia.Size = new System.Drawing.Size(1049, 112);
             this.dgvBaoGia.TabIndex = 11;
+            this.dgvBaoGia.Click += new System.EventHandler(this.dgvBaoGia_Click);
             // 
             // object_9486f0c5_f996_4170_b233_3355d21bbdb1
             // 
@@ -688,6 +692,13 @@
             this.grpChiTiet.TabStop = false;
             this.grpChiTiet.Text = "3. Chi tiết mặt hàng trong chứng từ";
             // 
+            // txtTongTien
+            // 
+            this.txtTongTien.Location = new System.Drawing.Point(881, 179);
+            this.txtTongTien.Name = "txtTongTien";
+            this.txtTongTien.Size = new System.Drawing.Size(177, 25);
+            this.txtTongTien.TabIndex = 42;
+            // 
             // btnThemDong
             // 
             this.btnThemDong.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(238)))), ((int)(((byte)(249)))));
@@ -701,6 +712,7 @@
             this.btnThemDong.TabIndex = 41;
             this.btnThemDong.Text = "Thêm dòng";
             this.btnThemDong.UseVisualStyleBackColor = false;
+            this.btnThemDong.Click += new System.EventHandler(this.btnThemDong_Click);
             // 
             // label17
             // 
@@ -743,7 +755,7 @@
             this.lblTongThanhToan.AutoSize = true;
             this.lblTongThanhToan.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTongThanhToan.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.lblTongThanhToan.Location = new System.Drawing.Point(762, 182);
+            this.lblTongThanhToan.Location = new System.Drawing.Point(756, 182);
             this.lblTongThanhToan.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblTongThanhToan.Name = "lblTongThanhToan";
             this.lblTongThanhToan.Size = new System.Drawing.Size(114, 17);
@@ -756,6 +768,8 @@
             this.txtSoLuong.Name = "txtSoLuong";
             this.txtSoLuong.Size = new System.Drawing.Size(159, 25);
             this.txtSoLuong.TabIndex = 37;
+            this.txtSoLuong.TextChanged += new System.EventHandler(this.txtSoLuong_TextChanged);
+            this.txtSoLuong.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtSoLuong_KeyPress);
             // 
             // txtDonGia
             // 
@@ -784,6 +798,7 @@
             this.btnXoaDong.TabIndex = 23;
             this.btnXoaDong.Text = "Xóa dòng";
             this.btnXoaDong.UseVisualStyleBackColor = false;
+            this.btnXoaDong.Click += new System.EventHandler(this.btnXoaDong_Click);
             // 
             // label16
             // 
@@ -806,13 +821,14 @@
             this.cboMatHang.Name = "cboMatHang";
             this.cboMatHang.Size = new System.Drawing.Size(400, 25);
             this.cboMatHang.TabIndex = 16;
+            this.cboMatHang.SelectedIndexChanged += new System.EventHandler(this.cboMatHang_SelectedIndexChanged);
             // 
             // dgvChiTietBaoGia
             // 
             this.dgvChiTietBaoGia.AllowUserToAddRows = false;
             this.dgvChiTietBaoGia.AllowUserToDeleteRows = false;
-            this.dgvChiTietBaoGia.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
+            this.dgvChiTietBaoGia.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvChiTietBaoGia.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvChiTietBaoGia.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -839,6 +855,7 @@
             this.btnLapMoi.TabIndex = 14;
             this.btnLapMoi.Text = "Lập mới";
             this.btnLapMoi.UseVisualStyleBackColor = true;
+            this.btnLapMoi.Click += new System.EventHandler(this.btnLapMoi_Click);
             // 
             // btnLuu
             // 
@@ -853,6 +870,7 @@
             this.btnLuu.TabIndex = 15;
             this.btnLuu.Text = "Lưu";
             this.btnLuu.UseVisualStyleBackColor = false;
+            this.btnLuu.Click += new System.EventHandler(this.btnLuu_Click);
             // 
             // btnBoQua
             // 
@@ -866,6 +884,7 @@
             this.btnBoQua.TabIndex = 16;
             this.btnBoQua.Text = "Bỏ qua";
             this.btnBoQua.UseVisualStyleBackColor = true;
+            this.btnBoQua.Click += new System.EventHandler(this.btnBoQua_Click);
             // 
             // toolStripContainer1
             // 
@@ -892,6 +911,7 @@
             this.btnKhachDatHang.TabIndex = 17;
             this.btnKhachDatHang.Text = "Khách đặt hàng";
             this.btnKhachDatHang.UseVisualStyleBackColor = false;
+            this.btnKhachDatHang.Click += new System.EventHandler(this.btnKhachDatHang_Click);
             // 
             // btnChuyenDonBan
             // 
@@ -906,6 +926,7 @@
             this.btnChuyenDonBan.TabIndex = 18;
             this.btnChuyenDonBan.Text = "Chuyển sang đơn bán";
             this.btnChuyenDonBan.UseVisualStyleBackColor = false;
+            this.btnChuyenDonBan.Click += new System.EventHandler(this.btnChuyenDonBan_Click);
             // 
             // btnHuy
             // 
@@ -920,19 +941,29 @@
             this.btnHuy.TabIndex = 43;
             this.btnHuy.Text = "Hủy báo giá";
             this.btnHuy.UseVisualStyleBackColor = false;
+            this.btnHuy.Click += new System.EventHandler(this.btnHuy_Click);
             // 
-            // txtTongTien
+            // btnDong
             // 
-            this.txtTongTien.Location = new System.Drawing.Point(881, 179);
-            this.txtTongTien.Name = "txtTongTien";
-            this.txtTongTien.Size = new System.Drawing.Size(177, 25);
-            this.txtTongTien.TabIndex = 42;
+            this.btnDong.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnDong.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDong.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnDong.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.btnDong.Location = new System.Drawing.Point(1011, 656);
+            this.btnDong.Margin = new System.Windows.Forms.Padding(4);
+            this.btnDong.Name = "btnDong";
+            this.btnDong.Size = new System.Drawing.Size(69, 30);
+            this.btnDong.TabIndex = 44;
+            this.btnDong.Text = "Đóng";
+            this.btnDong.UseVisualStyleBackColor = true;
+            this.btnDong.Click += new System.EventHandler(this.btnDong_Click);
             // 
             // frmBaoGia
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1093, 699);
+            this.Controls.Add(this.btnDong);
             this.Controls.Add(this.btnHuy);
             this.Controls.Add(this.btnChuyenDonBan);
             this.Controls.Add(this.btnKhachDatHang);
@@ -952,6 +983,7 @@
             this.Name = "frmBaoGia";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "frmBaoGia";
+            this.Load += new System.EventHandler(this.frmBaoGia_Load);
             this.flpPhien.ResumeLayout(false);
             this.flpPhien.PerformLayout();
             this.mnuChinh.ResumeLayout(false);
@@ -1011,9 +1043,6 @@
         private System.Windows.Forms.GroupBox object_e5ce7b90_c69e_434d_aecf_63a3eb8650ed;
         private System.Windows.Forms.GroupBox object_4bddf2b8_46cb_4944_9f02_7af82ea30322;
         private System.Windows.Forms.GroupBox object_d73654ce_000d_4efe_a1ba_1b1efcfb100f;
-        private System.Windows.Forms.Label label6;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.Label label4;
         private System.Windows.Forms.GroupBox grpThongTinChung;
         private System.Windows.Forms.TextBox txtMaCT;
         private System.Windows.Forms.Label label7;
@@ -1048,5 +1077,9 @@
         private System.Windows.Forms.Button btnChuyenDonBan;
         private System.Windows.Forms.Button btnHuy;
         private System.Windows.Forms.TextBox txtTongTien;
+        private System.Windows.Forms.Button btnDong;
+        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.Label label4;
     }
 }

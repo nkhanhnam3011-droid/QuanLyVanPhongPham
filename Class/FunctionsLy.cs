@@ -43,7 +43,8 @@ namespace QuanLyVanPhongPham.Class
             {
                 byte[] hash = pbkdf2.GetBytes(32);
 
-                return Convert.ToBase64String(salt)
+                return "600000:"
+                    + Convert.ToBase64String(salt)
                     + ":" + Convert.ToBase64String(hash);
             }
         }
@@ -56,16 +57,27 @@ namespace QuanLyVanPhongPham.Class
                 return false;
 
             string[] parts = hashMatKhau.Split(':');
-            byte[] salt = Convert.FromBase64String(parts[0]);
-            byte[] hashCu = Convert.FromBase64String(parts[1]);
+
+            if (parts.Length != 3)
+                return false;
+
+            int iterations;
+
+            if (!int.TryParse(parts[0], out iterations))
+                return false;
+
+            if (iterations <= 0 || iterations > 1000000)
+                return false;
+
+            byte[] salt = Convert.FromBase64String(parts[1]);
+            byte[] hashCu = Convert.FromBase64String(parts[2]);
 
             if (salt.Length != 16 || hashCu.Length != 32)
             {
                 return false;
             }
 
-            using (var pbkdf2 = new Rfc2898DeriveBytes(
-    MatKhau, salt, 600000, HashAlgorithmName.SHA256))
+            using (var pbkdf2 = new Rfc2898DeriveBytes(MatKhau, salt, iterations, HashAlgorithmName.SHA256))
             {
                 byte[] hashMoi = pbkdf2.GetBytes(32);
 

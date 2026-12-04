@@ -1,4 +1,5 @@
-﻿using QuanLyVanPhongPham.Forms;
+﻿using QuanLyVanPhongPham.Class;
+using QuanLyVanPhongPham.Forms;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,7 +18,8 @@ namespace QuanLyVanPhongPham
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new frmDangNhap());
+            
+            Application.Run(new frmQuanLyTaiKhoan());
         }
     }
 }

@@ -4,9 +4,12 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Data.SqlClient;
+using QuanLyVanPhongPham.Class;
 
 namespace QuanLyVanPhongPham.Forms
 {
@@ -15,6 +18,102 @@ namespace QuanLyVanPhongPham.Forms
         public frmDangNhap()
         {
             InitializeComponent();
+        }
+
+        private void frmDangNhap_Load(object sender, EventArgs e)
+        {
+            txtTenDN.Clear();   
+            txtMatKhau.Clear();
+            txtTenDN.Focus();
+            txtMatKhau.PasswordChar = '*';
+        }
+
+        private void btnThoat_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Bạn có muốn thoát không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            Application.Exit();
+        }
+
+        private void btnDangNhap_Click(object sender, EventArgs e)
+        {
+            // Kiểm tra dữ liệu nhập vào
+            if (txtTenDN.Text.Trim() == "")
+            {
+                MessageBox.Show("Vui lòng nhập tên đăng nhập", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtTenDN.Focus();
+                return;
+            }
+
+            if (txtMatKhau.Text.Trim() == "")
+            {
+                MessageBox.Show("Vui lòng nhập mật khẩu", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtMatKhau.Focus();
+                return;
+            }
+
+            // Lấy thông tin tài khoản từ cơ sở dữ liệu
+            string TenDN = txtTenDN.Text.Trim();
+            string MatKhau = txtMatKhau.Text.Trim();
+
+            DataTable dt = Class.FunctionsLy.Laytaikhoan(TenDN);
+
+            // Kiểm tra nếu không tìm thấy tài khoản
+            if (dt.Rows.Count == 0)
+            {
+                MessageBox.Show("Tài khoản không tồn tại!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtTenDN.Clear();
+                txtTenDN.Focus();
+                return;
+            }
+            
+            DataRow tk = dt.Rows[0];
+
+            //Lấy thông tin mật khẩu, trạng thái & vai trò từ cơ sở dữ liệu
+            string hashMatKhau = tk["MatKhauHash"].ToString();
+            int TrangThai = Convert.ToInt32(tk["TrangThai"]);
+            string VaiTro = tk["VaiTro"].ToString();
+
+            // Kiểm tra mật khẩu
+            if (!Class.FunctionsLy.KiemTraMatKhau(MatKhau, hashMatKhau))
+            {
+                MessageBox.Show("Mật khẩu không đúng", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtMatKhau.Clear();
+                txtMatKhau.Focus();
+                return;
+            }
+
+            //Kiểm tra trạng thái
+            if (TrangThai == 0)
+            {
+                MessageBox.Show("Tài khoản đã bị khóa! Vui lòng liên hệ quản trị viên.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Đăng nhập thành công
+            MessageBox.Show("Đăng nhập thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            // Lưu thông tin phiên đăng nhập
+            Class.FunctionsLy.LuuPhienDangNhap(
+                Convert.ToInt32(tk["MaTaiKhoan"]),
+                tk["TenDangNhap"].ToString(),
+                tk["HoTen"].ToString(),
+                tk["MaVaiTro"].ToString()
+            );
+
+            // Mở form trang chủ và đóng form đăng nhập
+            this.Hide();
+
+            using (frmTrangChu mainForm = new frmTrangChu(VaiTro))
+            {
+                mainForm.ShowDialog();
+            }
+
+            this.Close();
+        }
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

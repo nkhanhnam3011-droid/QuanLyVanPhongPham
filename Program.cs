@@ -17,7 +17,7 @@ namespace QuanLyVanPhongPham
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new frmTrangChu("admin"));
+            Application.Run(new frmDangNhap());
         }
     }
 }

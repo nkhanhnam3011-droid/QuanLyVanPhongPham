@@ -34,6 +34,7 @@ namespace QuanLyVanPhongPham.Forms
             chkHoatDong.Checked = false;
             MaTK = 0;
         }
+        
 
         //Hàm LoadDataGridView
         private void LoadDataGridView()
@@ -180,6 +181,7 @@ namespace QuanLyVanPhongPham.Forms
             {
                 return;
             }
+
             // Lấy dữ liệu của dòng được chọn
             DataRowView row = (DataRowView)dgvTaiKhoan.Rows[e.RowIndex].DataBoundItem;
             MaTK = Convert.ToInt32(row["MaTaiKhoan"]);
@@ -646,6 +648,13 @@ namespace QuanLyVanPhongPham.Forms
         {
             MessageBox.Show("Bạn có muốn đóng trang không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             Application.Exit();
+        }
+
+        private void mnuDangXuat_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Bạn có muốn đăng xuất không?","Thông báo",MessageBoxButtons.YesNo,MessageBoxIcon.Question);
+            FunctionsLy.DangXuat();
+            this.Close();
         }
     }
 }

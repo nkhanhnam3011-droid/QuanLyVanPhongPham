@@ -16,5 +16,10 @@ namespace QuanLyVanPhongPham.Forms
         {
             InitializeComponent();
         }
+
+        private void frmDonBan_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

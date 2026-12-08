@@ -29,7 +29,6 @@ namespace QuanLyVanPhongPham.Forms
                 if (!string.IsNullOrWhiteSpace(functionNam.CurrentUsername))
                     lblNguoiDung.Text = $"{functionNam.CurrentUsername} ({functionNam.CurrentRole})";
 
-                // Khóa các ô chỉ đọc / tự tính
                 txtMaCT.ReadOnly = true;
                 txtNguoiLap.ReadOnly = true;
                 txtTrangThai.ReadOnly = true;
@@ -382,26 +381,41 @@ namespace QuanLyVanPhongPham.Forms
             if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
                 Functions.Connect();
 
+            string maBG = txtMaCT.Text.Trim();
+            string maKH = cboKhachHang.SelectedValue.ToString();
+            string nguoiLap = txtNguoiLap.Text.Trim().Length == 0 ? functionNam.CurrentUsername : txtNguoiLap.Text.Trim();
+
+            int nguoiLapId = 0;
+            if (!string.IsNullOrWhiteSpace(functionNam.CurrentUserId) && int.TryParse(functionNam.CurrentUserId, out int uid) && uid > 0)
+            {
+                nguoiLapId = uid;
+            }
+            else
+            {
+                string maTK = Functions.GetFieldValues(
+                    "SELECT MaTaiKhoan FROM TaiKhoan WHERE TenDangNhap = N'" + functionNam.CurrentUsername.Replace("'", "''") + "'");
+                if (!int.TryParse(maTK, out nguoiLapId) || nguoiLapId <= 0)
+                    nguoiLapId = 1;
+            }
+
+            if (dangLapMoi && Functions.CheckKey("SELECT MaBaoGia FROM BaoGia WHERE MaBaoGia = N'" + maBG + "'"))
+            {
+                maBG = functionNam.TaoMaTuDong("BG", "BaoGia", "MaBaoGia");
+            }
+
             SqlTransaction tran = Functions.Conn.BeginTransaction();
             try
             {
-                string maBG = txtMaCT.Text.Trim();
-                string maKH = cboKhachHang.SelectedValue.ToString();
-                string nguoiLap = txtNguoiLap.Text.Trim().Length == 0 ? functionNam.CurrentUsername : txtNguoiLap.Text.Trim();
-
                 if (dangLapMoi)
                 {
-                    if (Functions.CheckKey("SELECT MaBaoGia FROM BaoGia WHERE MaBaoGia = N'" + maBG + "'"))
-                        maBG = functionNam.TaoMaTuDong("BG", "BaoGia", "MaBaoGia");
-
                     string sqlInsertBG = @"INSERT INTO BaoGia(MaBaoGia, NgayLap, MaKH, NguoiLap, TrangThai)
-                                           VALUES(@MaBaoGia, @NgayLap, @MaKH, @NguoiLap, N'Mới lập')";
+                               VALUES(@MaBaoGia, @NgayLap, @MaKH, @NguoiLap, N'Mới lập')";
                     using (SqlCommand cmdBG = new SqlCommand(sqlInsertBG, Functions.Conn, tran))
                     {
-                        cmdBG.Parameters.AddWithValue("@MaBaoGia", maBG);
-                        cmdBG.Parameters.AddWithValue("@NgayLap", dtpNgayLap.Value.Date);
-                        cmdBG.Parameters.AddWithValue("@MaKH", maKH);
-                        cmdBG.Parameters.AddWithValue("@NguoiLap", nguoiLap);
+                        cmdBG.Parameters.Add("@MaBaoGia", SqlDbType.NVarChar).Value = maBG;
+                        cmdBG.Parameters.Add("@NgayLap", SqlDbType.DateTime).Value = dtpNgayLap.Value.Date;
+                        cmdBG.Parameters.Add("@MaKH", SqlDbType.NVarChar).Value = maKH;
+                        cmdBG.Parameters.Add("@NguoiLap", SqlDbType.Int).Value = nguoiLapId;
                         cmdBG.ExecuteNonQuery();
                     }
                 }
@@ -535,9 +549,6 @@ namespace QuanLyVanPhongPham.Forms
             SqlTransaction tran = Functions.Conn.BeginTransaction();
 
             int nguoiLapId = int.TryParse(functionNam.CurrentUserId, out int uid) && uid > 0 ? uid : 1;
-
-            if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
-                Functions.Connect();
 
             try
             {

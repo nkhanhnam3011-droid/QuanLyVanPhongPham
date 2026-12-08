@@ -71,7 +71,7 @@ namespace QuanLyVanPhongPham.Forms
             //Lấy thông tin mật khẩu, trạng thái & vai trò từ cơ sở dữ liệu
             string hashMatKhau = tk["MatKhauHash"].ToString();
             int TrangThai = Convert.ToInt32(tk["TrangThai"]);
-            string VaiTro = tk["VaiTro"].ToString();
+            string VaiTro = tk["MaVaiTro"].ToString();
 
             // Kiểm tra mật khẩu
             if (!Class.FunctionsLy.KiemTraMatKhau(MatKhau, hashMatKhau))

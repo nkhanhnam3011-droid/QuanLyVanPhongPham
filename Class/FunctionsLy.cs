@@ -234,5 +234,32 @@ namespace QuanLyVanPhongPham.Class
             HoTen = "";
             MaVaiTro = "";
         }
+
+        //7. Mật khẩu
+        public static void TaoMatKhauMau()
+        {
+            string[] DanhSachTaiKhoan =
+            {
+        "admin",
+        "banhang",
+        "ketoan",
+        "bikhoa"
+    };
+
+            foreach (string TenDN in DanhSachTaiKhoan)
+            {
+                string hashMatKhau = BamMatKhau("123");
+
+                string sql = @"UPDATE TaiKhoan
+                       SET MatKhauHash = @MatKhauHash
+                       WHERE TenDangNhap = @TenDN";
+
+                Functions.RunSql(sql,
+                    new SqlParameter("@MatKhauHash", hashMatKhau),
+                    new SqlParameter("@TenDN", TenDN));
+            }
+
+            MessageBox.Show("Thiết lập mật khẩu mẫu thành công!");
+        }
     }
 }

@@ -53,7 +53,7 @@ namespace QuanLyVanPhongPham.Forms
 
             // Lấy thông tin tài khoản từ cơ sở dữ liệu
             string TenDN = txtTenDN.Text.Trim();
-            string MatKhau = txtMatKhau.Text.Trim();
+            string MatKhau = txtMatKhau.Text;
 
             DataTable dt = Class.FunctionsLy.Laytaikhoan(TenDN);
 
@@ -65,14 +65,15 @@ namespace QuanLyVanPhongPham.Forms
                 txtTenDN.Focus();
                 return;
             }
-            
+
             DataRow tk = dt.Rows[0];
 
             //Lấy thông tin mật khẩu, trạng thái & vai trò từ cơ sở dữ liệu
             string hashMatKhau = tk["MatKhauHash"].ToString();
             int TrangThai = Convert.ToInt32(tk["TrangThai"]);
             string VaiTro = tk["MaVaiTro"].ToString();
-
+            MessageBox.Show(hashMatKhau);
+            
             // Kiểm tra mật khẩu
             if (!Class.FunctionsLy.KiemTraMatKhau(MatKhau, hashMatKhau))
             {
@@ -90,7 +91,10 @@ namespace QuanLyVanPhongPham.Forms
             }
 
             // Đăng nhập thành công
-            MessageBox.Show("Đăng nhập thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Đăng nhập thành công!",
+                "Thông báo",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
 
             // Lưu thông tin phiên đăng nhập
             Class.FunctionsLy.LuuPhienDangNhap(
@@ -100,15 +104,25 @@ namespace QuanLyVanPhongPham.Forms
                 tk["MaVaiTro"].ToString()
             );
 
-            // Mở form trang chủ và đóng form đăng nhập
+            // Ẩn Form đăng nhập
             this.Hide();
 
+            // Mở Form trang chủ
             using (frmTrangChu mainForm = new frmTrangChu(VaiTro))
             {
                 mainForm.ShowDialog();
             }
 
-            this.Close();
+            // Xóa phiên đăng nhập
+            Class.FunctionsLy.DangXuat();
+
+            // Xóa thông tin đã nhập
+            txtTenDN.Clear();
+            txtMatKhau.Clear();
+
+            // Hiển thị lại Form đăng nhập
+            this.Show();
+            txtTenDN.Focus();
         }
 
         private void label2_Click(object sender, EventArgs e)

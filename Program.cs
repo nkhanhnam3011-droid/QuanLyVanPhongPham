@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+
 namespace QuanLyVanPhongPham
 {
     internal static class Program
@@ -18,8 +19,8 @@ namespace QuanLyVanPhongPham
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            
-            Application.Run(new frmDangNhap());
+
+            Application.Run(new frmTrangChu());
         }
     }
 }

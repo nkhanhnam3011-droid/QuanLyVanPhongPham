@@ -26,8 +26,8 @@ namespace QuanLyVanPhongPham.Forms
                 if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
                     Functions.Connect();
 
-                if (!string.IsNullOrWhiteSpace(functionNam.CurrentUsername))
-                    lblNguoiDung.Text = $"{functionNam.CurrentUsername} ({functionNam.CurrentRole})";
+                if (!string.IsNullOrWhiteSpace(FunctionsNam.CurrentUsername))
+                    lblNguoiDung.Text = $"{FunctionsNam.CurrentUsername} ({FunctionsNam.CurrentRole})";
 
                 txtMaCT.ReadOnly = true;
                 txtNguoiLap.ReadOnly = true;
@@ -228,14 +228,14 @@ namespace QuanLyVanPhongPham.Forms
         private void CapNhatChietKhauXemTruoc()
         {
             if (int.TryParse(txtSoLuong.Text.Trim(), out int sl) && sl > 0)
-                txtChietKhau.Text = functionNam.TinhChietKhau(sl).ToString();
+                txtChietKhau.Text = FunctionsNam.TinhChietKhau(sl).ToString();
             else
                 txtChietKhau.Text = "0";
         }
 
         private void btnThemDong_Click(object sender, EventArgs e)
         {
-            if (!functionNam.CoQuyen("Admin", "Nhân viên bán hàng"))
+            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
             {
                 MessageBox.Show("Bạn không có quyền thêm mặt hàng vào báo giá!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
@@ -280,7 +280,7 @@ namespace QuanLyVanPhongPham.Forms
             if (dongTrung != null)
             {
                 int tongSL = Convert.ToInt32(dongTrung["SoLuong"]) + slThem;
-                int ck = functionNam.TinhChietKhau(tongSL);
+                int ck = FunctionsNam.TinhChietKhau(tongSL);
                 dongTrung["SoLuong"] = tongSL;
                 dongTrung["DonGia"] = donGia;
                 dongTrung["TyLeChietKhau"] = ck;
@@ -288,7 +288,7 @@ namespace QuanLyVanPhongPham.Forms
             }
             else
             {
-                int ck = functionNam.TinhChietKhau(slThem);
+                int ck = FunctionsNam.TinhChietKhau(slThem);
                 decimal thanhTien = Math.Round(slThem * donGia * (100 - ck) / 100m, 0);
                 tblChiTiet.Rows.Add(maHang, tenHang, slThem, donGia, ck, thanhTien);
             }
@@ -322,7 +322,7 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnLapMoi_Click(object sender, EventArgs e)
         {
-            if (!functionNam.CoQuyen("Admin", "Nhân viên bán hàng"))
+            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
             {
                 MessageBox.Show("Bạn không có quyền lập mới báo giá!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
@@ -331,9 +331,9 @@ namespace QuanLyVanPhongPham.Forms
 
             dangLapMoi = true;
             ResetValues();
-            txtMaCT.Text = functionNam.TaoMaTuDong("BG", "BaoGia", "MaBaoGia");
+            txtMaCT.Text = FunctionsNam.TaoMaTuDong("BG", "BaoGia", "MaBaoGia");
             dtpNgayLap.Value = DateTime.Today;
-            txtNguoiLap.Text = functionNam.CurrentUsername;
+            txtNguoiLap.Text = FunctionsNam.CurrentUsername;
             txtTrangThai.Text = "Mới lập";
             DatTrangThaiDieuKhien("lap_moi");
             cboKhachHang.Focus();
@@ -341,7 +341,7 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnLuu_Click(object sender, EventArgs e)
         {
-            if (!functionNam.CoQuyen("Admin", "Nhân viên bán hàng"))
+            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
             {
                 MessageBox.Show("Bạn không có quyền lưu báo giá!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
@@ -383,24 +383,24 @@ namespace QuanLyVanPhongPham.Forms
 
             string maBG = txtMaCT.Text.Trim();
             string maKH = cboKhachHang.SelectedValue.ToString();
-            string nguoiLap = txtNguoiLap.Text.Trim().Length == 0 ? functionNam.CurrentUsername : txtNguoiLap.Text.Trim();
+            string nguoiLap = txtNguoiLap.Text.Trim().Length == 0 ? FunctionsNam.CurrentUsername : txtNguoiLap.Text.Trim();
 
             int nguoiLapId = 0;
-            if (!string.IsNullOrWhiteSpace(functionNam.CurrentUserId) && int.TryParse(functionNam.CurrentUserId, out int uid) && uid > 0)
+            if (!string.IsNullOrWhiteSpace(FunctionsNam.CurrentUserId) && int.TryParse(FunctionsNam.CurrentUserId, out int uid) && uid > 0)
             {
                 nguoiLapId = uid;
             }
             else
             {
                 string maTK = Functions.GetFieldValues(
-                    "SELECT MaTaiKhoan FROM TaiKhoan WHERE TenDangNhap = N'" + functionNam.CurrentUsername.Replace("'", "''") + "'");
+                    "SELECT MaTaiKhoan FROM TaiKhoan WHERE TenDangNhap = N'" + FunctionsNam.CurrentUsername.Replace("'", "''") + "'");
                 if (!int.TryParse(maTK, out nguoiLapId) || nguoiLapId <= 0)
                     nguoiLapId = 1;
             }
 
             if (dangLapMoi && Functions.CheckKey("SELECT MaBaoGia FROM BaoGia WHERE MaBaoGia = N'" + maBG + "'"))
             {
-                maBG = functionNam.TaoMaTuDong("BG", "BaoGia", "MaBaoGia");
+                maBG = FunctionsNam.TaoMaTuDong("BG", "BaoGia", "MaBaoGia");
             }
 
             SqlTransaction tran = Functions.Conn.BeginTransaction();
@@ -445,7 +445,7 @@ namespace QuanLyVanPhongPham.Forms
                 {
                     int sl = Convert.ToInt32(r["SoLuong"]);
                     decimal donGia = Convert.ToDecimal(r["DonGia"]);
-                    int ck = functionNam.TinhChietKhau(sl);
+                    int ck = FunctionsNam.TinhChietKhau(sl);
                     decimal thanhTien = Math.Round(sl * donGia * (100 - ck) / 100m, 0);
 
                     using (SqlCommand cmdCT = new SqlCommand(sqlInsertCT, Functions.Conn, tran))
@@ -488,7 +488,7 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnKhachDatHang_Click(object sender, EventArgs e)
         {
-            if (!functionNam.CoQuyen("Admin", "Nhân viên bán hàng"))
+            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
             {
                 MessageBox.Show("Bạn không có quyền cập nhật trạng thái đặt hàng!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
@@ -515,7 +515,7 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnChuyenDonBan_Click(object sender, EventArgs e)
         {
-            if (!functionNam.CoQuyen("Admin", "Nhân viên bán hàng"))
+            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
             {
                 MessageBox.Show("Bạn không có quyền chuyển báo giá sang đơn bán!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
@@ -544,11 +544,11 @@ namespace QuanLyVanPhongPham.Forms
             if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
                 Functions.Connect();
 
-            string maDB = functionNam.TaoMaTuDong("DB", "DonBan", "MaDonBan");
+            string maDB = FunctionsNam.TaoMaTuDong("DB", "DonBan", "MaDonBan");
 
             SqlTransaction tran = Functions.Conn.BeginTransaction();
 
-            int nguoiLapId = int.TryParse(functionNam.CurrentUserId, out int uid) && uid > 0 ? uid : 1;
+            int nguoiLapId = int.TryParse(FunctionsNam.CurrentUserId, out int uid) && uid > 0 ? uid : 1;
 
             try
             {
@@ -570,7 +570,7 @@ namespace QuanLyVanPhongPham.Forms
                 {
                     int sl = Convert.ToInt32(r["SoLuong"]);
                     decimal donGia = Convert.ToDecimal(r["DonGia"]);
-                    int ck = functionNam.TinhChietKhau(sl);
+                    int ck = FunctionsNam.TinhChietKhau(sl);
                     decimal thanhTien = Math.Round(sl * donGia * (100 - ck) / 100m, 0);
 
                     using (SqlCommand cmdCT = new SqlCommand(sqlCT, Functions.Conn, tran))
@@ -619,7 +619,7 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnHuy_Click(object sender, EventArgs e)
         {
-            if (!functionNam.CoQuyen("Admin", "Nhân viên bán hàng"))
+            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
             {
                 MessageBox.Show("Bạn không có quyền hủy báo giá!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
@@ -705,7 +705,7 @@ namespace QuanLyVanPhongPham.Forms
 
         private void DatTrangThaiDieuKhien(string trangThaiForm)
         {
-            bool coQuyenSua = functionNam.CoQuyen("Admin", "Nhân viên bán hàng");
+            bool coQuyenSua = FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng");
             bool choPhepNhap = coQuyenSua && (trangThaiForm == "lap_moi" || trangThaiForm == "sua_nhap");
 
             cboKhachHang.Enabled = choPhepNhap;

@@ -11,8 +11,8 @@ namespace QuanLyVanPhongPham.Forms
     {
         private DataTable tblBG;
         private DataTable tblChiTiet;
+        private string maBaoGiaDangChon = "";
         private bool dangLapMoi = false;
-        private int khoangCachLabelVaBox = 8;
 
         public frmBaoGia()
         {
@@ -29,6 +29,13 @@ namespace QuanLyVanPhongPham.Forms
                 if (!string.IsNullOrWhiteSpace(FunctionsNam.CurrentUsername))
                     lblNguoiDung.Text = $"{FunctionsNam.CurrentUsername} ({FunctionsNam.CurrentRole})";
 
+                if (!FunctionsNam.YeuCauQuyen("mở Quản lý Báo giá", "ADMIN", "BANHANG", "KHO", "KETOAN"))
+                {
+                    Close();
+                    return;
+                }
+
+                // Khóa các ô chỉ đọc & căn phải ô tổng tiền giống frmDonBan
                 txtMaCT.ReadOnly = true;
                 txtNguoiLap.ReadOnly = true;
                 txtTrangThai.ReadOnly = true;
@@ -36,13 +43,8 @@ namespace QuanLyVanPhongPham.Forms
                 txtDonGia.ReadOnly = true;
                 txtChietKhau.ReadOnly = true;
                 txtTongTien.ReadOnly = true;
+                txtTongTien.TextAlign = HorizontalAlignment.Right;
                 dtpNgayLap.Enabled = false;
-
-                // Nhãn tổng thanh toán chỉ giữ chữ và tự căn theo ô số tiền
-                lblTongThanhToan.Text = "Tổng thanh toán:";
-                khoangCachLabelVaBox = Math.Max(6, txtTongTien.Left - lblTongThanhToan.Right);
-                txtTongTien.LocationChanged += (s, ev) => CanChinhViTriTongThanhToan();
-                txtTongTien.SizeChanged += (s, ev) => CanChinhViTriTongThanhToan();
 
                 // Khởi tạo bộ lọc
                 dtpLocTuNgay.Value = DateTime.Today.AddDays(-30);
@@ -64,98 +66,90 @@ namespace QuanLyVanPhongPham.Forms
                     cboMatHang, "MaHang", "TenHang");
                 cboMatHang.SelectedIndex = -1;
 
-                KhoiTaoBangChiTiet();
                 Load_DataGridView();
-                ResetValues();
-                DatTrangThaiDieuKhien("khoi_tao");
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi khởi tạo form Báo giá: " + ex.Message,
+                MessageBox.Show("Lỗi khởi tạo form Báo giá:\n" + ex.Message,
                     "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private void CanChinhViTriTongThanhToan()
-        {
-            if (lblTongThanhToan == null || txtTongTien == null) return;
-            lblTongThanhToan.Text = "Tổng thanh toán:";
-            lblTongThanhToan.Left = txtTongTien.Left - lblTongThanhToan.Width - khoangCachLabelVaBox;
-            lblTongThanhToan.Top = txtTongTien.Top + (txtTongTien.Height - lblTongThanhToan.Height) / 2;
-        }
-
-        private DataTable LayBangCoThamSo(string sql, params SqlParameter[] prms)
-        {
-            if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
-                Functions.Connect();
-
-            using (SqlCommand cmd = new SqlCommand(sql, Functions.Conn))
-            {
-                if (prms != null && prms.Length > 0)
-                    cmd.Parameters.AddRange(prms);
-
-                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
-                {
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-                    return dt;
-                }
-            }
-        }
-
-        private void KhoiTaoBangChiTiet()
-        {
-            tblChiTiet = new DataTable();
-            tblChiTiet.Columns.Add("MaHang", typeof(string));
-            tblChiTiet.Columns.Add("TenHang", typeof(string));
-            tblChiTiet.Columns.Add("SoLuong", typeof(int));
-            tblChiTiet.Columns.Add("DonGia", typeof(decimal));
-            tblChiTiet.Columns.Add("TyLeChietKhau", typeof(int));
-            tblChiTiet.Columns.Add("ThanhTien", typeof(decimal));
-
-            dgvChiTietBaoGia.DataSource = tblChiTiet;
-            dgvChiTietBaoGia.AllowUserToAddRows = false;
-            dgvChiTietBaoGia.EditMode = DataGridViewEditMode.EditProgrammatically;
-        }
+        // 1. Nạp dữ liệu lên DataGridView và hiển thị thông tin báo giá
 
         private void Load_DataGridView()
         {
+            List<SqlParameter> prms = new List<SqlParameter>();
             string sql = @"
-                SELECT bg.MaBaoGia, bg.NgayLap, kh.TenKH, bg.NguoiLap, bg.TrangThai,
+                SELECT bg.MaBaoGia, bg.NgayLap, kh.TenKH,
+                       ISNULL(tk.TenDangNhap, CAST(bg.NguoiLap AS NVARCHAR(50))) AS NguoiLap,
+                       bg.TrangThai,
                        ISNULL(SUM(ct.ThanhTien), 0) AS TongTien
                 FROM BaoGia bg
                 LEFT JOIN KhachHang kh ON bg.MaKH = kh.MaKH
+                LEFT JOIN TaiKhoan tk ON bg.NguoiLap = tk.MaTaiKhoan
                 LEFT JOIN ChiTietBaoGia ct ON bg.MaBaoGia = ct.MaBaoGia
-                WHERE 1 = 1";
+                WHERE bg.NgayLap >= @TuNgay AND bg.NgayLap < @DenNgay ";
 
-            List<SqlParameter> prms = new List<SqlParameter>();
+            prms.Add(new SqlParameter("@TuNgay", dtpLocTuNgay.Value.Date));
+            prms.Add(new SqlParameter("@DenNgay", dtpLocDenNgay.Value.Date.AddDays(1)));
 
             if (txtTuKhoa.Text.Trim().Length > 0)
             {
-                sql += " AND (bg.MaBaoGia LIKE @TuKhoa OR kh.TenKH LIKE @TuKhoa)";
+                sql += "AND (bg.MaBaoGia LIKE @TuKhoa OR kh.TenKH LIKE @TuKhoa) ";
                 prms.Add(new SqlParameter("@TuKhoa", "%" + txtTuKhoa.Text.Trim() + "%"));
             }
 
             if (cboLocTrangThai.SelectedIndex > 0)
             {
-                sql += " AND bg.TrangThai = @TrangThai";
+                sql += "AND bg.TrangThai = @TrangThai ";
                 prms.Add(new SqlParameter("@TrangThai", cboLocTrangThai.Text));
             }
 
-            sql += @" AND bg.NgayLap >= @TuNgay AND bg.NgayLap < @DenNgay
-                     GROUP BY bg.MaBaoGia, bg.NgayLap, kh.TenKH, bg.NguoiLap, bg.TrangThai
+            sql += @"GROUP BY bg.MaBaoGia, bg.NgayLap, kh.TenKH, tk.TenDangNhap, bg.NguoiLap, bg.TrangThai
                      ORDER BY bg.MaBaoGia DESC";
 
-            prms.Add(new SqlParameter("@TuNgay", dtpLocTuNgay.Value.Date));
-            prms.Add(new SqlParameter("@DenNgay", dtpLocDenNgay.Value.Date.AddDays(1)));
-
-            tblBG = LayBangCoThamSo(sql, prms.ToArray());
+            tblBG = Functions.GetDataToTable(sql, prms.ToArray());
             dgvBaoGia.DataSource = tblBG;
             dgvBaoGia.AllowUserToAddRows = false;
             dgvBaoGia.EditMode = DataGridViewEditMode.EditProgrammatically;
+
+            dgvBaoGia.Columns["MaBaoGia"].HeaderText = "Mã báo giá";
+            dgvBaoGia.Columns["NgayLap"].HeaderText = "Ngày lập";
+            dgvBaoGia.Columns["NgayLap"].DefaultCellStyle.Format = "dd/MM/yyyy";
+            dgvBaoGia.Columns["TenKH"].HeaderText = "Khách hàng";
+            dgvBaoGia.Columns["NguoiLap"].HeaderText = "Người lập";
+            dgvBaoGia.Columns["TrangThai"].HeaderText = "Trạng thái";
+            dgvBaoGia.Columns["TongTien"].HeaderText = "Tổng tiền";
+            dgvBaoGia.Columns["TongTien"].DefaultCellStyle.Format = "N0";
+            dgvBaoGia.Columns["TongTien"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
+            if (tblBG.Rows.Count == 0)
+            {
+                if (!string.IsNullOrEmpty(maBaoGiaDangChon))
+                    HienThiThongTinBaoGia(maBaoGiaDangChon);
+                else
+                    ResetValues();
+                return;
+            }
+
+            int dongChon = 0;
+            for (int i = 0; i < tblBG.Rows.Count; i++)
+            {
+                if (Convert.ToString(tblBG.Rows[i]["MaBaoGia"]) == maBaoGiaDangChon)
+                {
+                    dongChon = i;
+                    break;
+                }
+            }
+
+            dgvBaoGia.ClearSelection();
+            dgvBaoGia.Rows[dongChon].Selected = true;
+            dgvBaoGia.CurrentCell = dgvBaoGia.Rows[dongChon].Cells[0];
+            HienThiThongTinBaoGia(Convert.ToString(tblBG.Rows[dongChon]["MaBaoGia"]));
         }
 
-        private void Load_DataGridViewChiTiet(string maBaoGia)
+        private void Load_ChiTiet(string maBaoGia)
         {
             string sql = @"
                 SELECT ct.MaHang, hh.TenHang, ct.SoLuong, ct.DonGia, ct.TyLeChietKhau, ct.ThanhTien
@@ -163,9 +157,156 @@ namespace QuanLyVanPhongPham.Forms
                 INNER JOIN HangHoa hh ON ct.MaHang = hh.MaHang
                 WHERE ct.MaBaoGia = @MaBaoGia";
 
-            tblChiTiet = LayBangCoThamSo(sql, new SqlParameter("@MaBaoGia", maBaoGia));
+            tblChiTiet = Functions.GetDataToTable(sql, new SqlParameter("@MaBaoGia", maBaoGia ?? ""));
             dgvChiTietBaoGia.DataSource = tblChiTiet;
+            dgvChiTietBaoGia.AllowUserToAddRows = false;
+            dgvChiTietBaoGia.EditMode = DataGridViewEditMode.EditProgrammatically;
+
+            dgvChiTietBaoGia.Columns["MaHang"].HeaderText = "Mã hàng";
+            dgvChiTietBaoGia.Columns["TenHang"].HeaderText = "Tên mặt hàng";
+            dgvChiTietBaoGia.Columns["SoLuong"].HeaderText = "Số lượng";
+            dgvChiTietBaoGia.Columns["SoLuong"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvChiTietBaoGia.Columns["DonGia"].HeaderText = "Đơn giá";
+            dgvChiTietBaoGia.Columns["DonGia"].DefaultCellStyle.Format = "N0";
+            dgvChiTietBaoGia.Columns["DonGia"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvChiTietBaoGia.Columns["TyLeChietKhau"].HeaderText = "Chiết khấu (%)";
+            dgvChiTietBaoGia.Columns["TyLeChietKhau"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvChiTietBaoGia.Columns["ThanhTien"].HeaderText = "Thành tiền";
+            dgvChiTietBaoGia.Columns["ThanhTien"].DefaultCellStyle.Format = "N0";
+            dgvChiTietBaoGia.Columns["ThanhTien"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
             CapNhatTongTien();
+        }
+
+        private void HienThiThongTinBaoGia(string maBaoGia)
+        {
+            string sql = @"
+                SELECT bg.MaBaoGia, bg.NgayLap, bg.MaKH,
+                       ISNULL(tk.TenDangNhap, CAST(bg.NguoiLap AS NVARCHAR(50))) AS NguoiLap,
+                       bg.TrangThai
+                FROM BaoGia bg
+                LEFT JOIN TaiKhoan tk ON bg.NguoiLap = tk.MaTaiKhoan
+                WHERE bg.MaBaoGia = @MaBaoGia";
+
+            DataTable dt = Functions.GetDataToTable(sql, new SqlParameter("@MaBaoGia", maBaoGia));
+            if (dt.Rows.Count == 0)
+            {
+                ResetValues();
+                return;
+            }
+
+            DataRow r = dt.Rows[0];
+            maBaoGiaDangChon = Convert.ToString(r["MaBaoGia"]);
+            dangLapMoi = false;
+
+            txtMaCT.Text = maBaoGiaDangChon;
+            if (r["NgayLap"] != DBNull.Value)
+                dtpNgayLap.Value = Convert.ToDateTime(r["NgayLap"]);
+            txtNguoiLap.Text = Convert.ToString(r["NguoiLap"]);
+            txtTrangThai.Text = Convert.ToString(r["TrangThai"]);
+            txtLyDoHuy.Text = "";
+
+            string maKH = Convert.ToString(r["MaKH"]);
+            if (!string.IsNullOrEmpty(maKH))
+                cboKhachHang.SelectedValue = maKH;
+            else
+                cboKhachHang.SelectedIndex = -1;
+
+            ResetValuesHang();
+            Load_ChiTiet(maBaoGia);
+            CapNhatNut();
+        }
+
+        // 2. Hàm phụ trợ phân quyền, trạng thái nút, tổng tiền & làm sạch ô nhập
+
+        private bool DuocSuaBaoGia()
+        {
+            return FunctionsNam.CoQuyen("ADMIN", "BANHANG")
+                && (dangLapMoi || txtTrangThai.Text == "Mới lập")
+                && txtMaCT.Text.Trim() != "";
+        }
+
+        private void CapNhatNut()
+        {
+            bool coQuyenSua = FunctionsNam.CoQuyen("ADMIN", "BANHANG");
+            bool duocSua = DuocSuaBaoGia();
+            bool coDong = tblChiTiet != null && tblChiTiet.Rows.Count > 0;
+            bool daLuuMoiLap = coQuyenSua && !dangLapMoi && maBaoGiaDangChon != "" && txtTrangThai.Text == "Mới lập";
+            bool daKhachDat = coQuyenSua && !dangLapMoi && maBaoGiaDangChon != "" && txtTrangThai.Text == "Khách đặt hàng";
+
+            cboKhachHang.Enabled = duocSua;
+            cboMatHang.Enabled = duocSua;
+            txtSoLuong.Enabled = duocSua;
+            btnThemDong.Enabled = duocSua;
+            btnXoaDong.Enabled = duocSua && coDong;
+            btnLuu.Enabled = duocSua;
+            btnBoQua.Enabled = duocSua;
+
+            btnLapMoi.Enabled = coQuyenSua && !dangLapMoi;
+            btnKhachDatHang.Enabled = daLuuMoiLap && coDong;
+            btnChuyenDonBan.Enabled = daKhachDat && coDong;
+            btnHuy.Enabled = daLuuMoiLap || daKhachDat;
+
+            if (btnDong != null)
+                btnDong.Enabled = true;
+        }
+
+        private void CapNhatTongTien()
+        {
+            decimal tong = 0;
+            if (tblChiTiet != null)
+            {
+                foreach (DataRow r in tblChiTiet.Rows)
+                    tong += Convert.ToDecimal(r["ThanhTien"]);
+            }
+
+            txtTongTien.Text = $"{tong:N0} đ";
+        }
+
+        private void ResetValues()
+        {
+            maBaoGiaDangChon = "";
+            dangLapMoi = false;
+            txtMaCT.Text = "";
+            dtpNgayLap.Value = DateTime.Today;
+            cboKhachHang.SelectedIndex = -1;
+            txtNguoiLap.Text = "";
+            txtTrangThai.Text = "";
+            txtLyDoHuy.Text = "";
+
+            ResetValuesHang();
+            Load_ChiTiet("");
+            CapNhatNut();
+        }
+
+        private void ResetValuesHang()
+        {
+            cboMatHang.SelectedIndex = -1;
+            txtSoLuong.Text = "";
+            txtDonGia.Text = "0";
+            txtChietKhau.Text = "0";
+        }
+
+        // 3. Tìm kiếm, lọc và chọn dòng trên lưới
+
+        private void btnLoc_Click(object sender, EventArgs e)
+        {
+            if (dtpLocTuNgay.Value.Date > dtpLocDenNgay.Value.Date)
+            {
+                MessageBox.Show("Từ ngày không được lớn hơn Đến ngày!",
+                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            Load_DataGridView();
+        }
+
+        private void btnLamMoi_Click(object sender, EventArgs e)
+        {
+            txtTuKhoa.Text = "";
+            cboLocTrangThai.SelectedIndex = 0;
+            dtpLocTuNgay.Value = DateTime.Today.AddDays(-30);
+            dtpLocDenNgay.Value = DateTime.Today;
+            Load_DataGridView();
         }
 
         private void dgvBaoGia_Click(object sender, EventArgs e)
@@ -181,29 +322,10 @@ namespace QuanLyVanPhongPham.Forms
                 return;
 
             string maBG = Convert.ToString(dgvBaoGia.CurrentRow.Cells["MaBaoGia"].Value);
-            txtMaCT.Text = maBG;
-            dtpNgayLap.Value = Convert.ToDateTime(dgvBaoGia.CurrentRow.Cells["NgayLap"].Value);
-            txtNguoiLap.Text = Convert.ToString(dgvBaoGia.CurrentRow.Cells["NguoiLap"].Value);
-            txtTrangThai.Text = Convert.ToString(dgvBaoGia.CurrentRow.Cells["TrangThai"].Value);
-
-            string maKH = Functions.GetFieldValues("SELECT MaKH FROM BaoGia WHERE MaBaoGia = N'" + maBG + "'");
-            if (!string.IsNullOrEmpty(maKH))
-                cboKhachHang.SelectedValue = maKH;
-            else
-                cboKhachHang.SelectedIndex = -1;
-
-            Load_DataGridViewChiTiet(maBG);
-            ResetValuesHang();
-            DatTrangThaiDieuKhien(txtTrangThai.Text == "Mới lập" ? "sua_nhap" : "chi_xem");
+            HienThiThongTinBaoGia(maBG);
         }
 
-        private void txtSoLuong_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (((e.KeyChar >= '0') && (e.KeyChar <= '9')) || (Convert.ToInt32(e.KeyChar) == 8))
-                e.Handled = false;
-            else
-                e.Handled = true;
-        }
+        // 4. Chọn mặt hàng & Thêm/Xóa dòng chi tiết
 
         private void cboMatHang_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -214,10 +336,17 @@ namespace QuanLyVanPhongPham.Forms
                 return;
             }
 
-            string maHang = cboMatHang.SelectedValue.ToString();
-            string giaBan = Functions.GetFieldValues("SELECT GiaBan FROM HangHoa WHERE MaHang = N'" + maHang + "'");
-            txtDonGia.Text = giaBan.Length == 0 ? "0" : giaBan;
+            string giaBan = Functions.GetFieldValues(
+                "SELECT GiaBan FROM HangHoa WHERE MaHang = @MaHang",
+                new SqlParameter("@MaHang", cboMatHang.SelectedValue.ToString()));
+
+            txtDonGia.Text = string.IsNullOrEmpty(giaBan) ? "0" : giaBan;
             CapNhatChietKhauXemTruoc();
+        }
+
+        private void txtSoLuong_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            e.Handled = !char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar);
         }
 
         private void txtSoLuong_TextChanged(object sender, EventArgs e)
@@ -235,14 +364,10 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnThemDong_Click(object sender, EventArgs e)
         {
-            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
-            {
-                MessageBox.Show("Bạn không có quyền thêm mặt hàng vào báo giá!",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+            if (!FunctionsNam.YeuCauQuyen("thêm mặt hàng vào báo giá", "ADMIN", "BANHANG"))
                 return;
-            }
 
-            if (!dangLapMoi && txtTrangThai.Text != "Mới lập")
+            if (!DuocSuaBaoGia())
             {
                 MessageBox.Show("Chỉ được thêm dòng khi báo giá ở trạng thái 'Mới lập'!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -251,26 +376,26 @@ namespace QuanLyVanPhongPham.Forms
 
             if (cboMatHang.SelectedIndex == -1 || cboMatHang.SelectedValue == null)
             {
-                MessageBox.Show("Bạn phải chọn mặt hàng", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Bạn phải chọn mặt hàng!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 cboMatHang.Focus();
                 return;
             }
 
-            if (txtSoLuong.Text.Trim().Length == 0 || !int.TryParse(txtSoLuong.Text.Trim(), out int slThem) || slThem <= 0)
+            if (!int.TryParse(txtSoLuong.Text.Trim(), out int slThem) || slThem <= 0)
             {
-                MessageBox.Show("Số lượng phải là số nguyên lớn hơn 0", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Số lượng phải là số nguyên lớn hơn 0!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtSoLuong.Focus();
                 return;
             }
 
             string maHang = cboMatHang.SelectedValue.ToString();
             string tenHang = cboMatHang.Text;
-            decimal donGia = Convert.ToDecimal(txtDonGia.Text);
+            decimal.TryParse(txtDonGia.Text, out decimal donGia);
 
             DataRow dongTrung = null;
             foreach (DataRow r in tblChiTiet.Rows)
             {
-                if (r["MaHang"].ToString() == maHang)
+                if (Convert.ToString(r["MaHang"]) == maHang)
                 {
                     dongTrung = r;
                     break;
@@ -295,11 +420,15 @@ namespace QuanLyVanPhongPham.Forms
 
             CapNhatTongTien();
             ResetValuesHang();
+            CapNhatNut();
         }
 
         private void btnXoaDong_Click(object sender, EventArgs e)
         {
-            if (!dangLapMoi && txtTrangThai.Text != "Mới lập")
+            if (!FunctionsNam.YeuCauQuyen("xóa mặt hàng khỏi báo giá", "ADMIN", "BANHANG"))
+                return;
+
+            if (!DuocSuaBaoGia())
             {
                 MessageBox.Show("Chỉ được xóa dòng khi báo giá ở trạng thái 'Mới lập'!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -308,7 +437,7 @@ namespace QuanLyVanPhongPham.Forms
 
             if (dgvChiTietBaoGia.CurrentRow == null || dgvChiTietBaoGia.CurrentRow.Index < 0)
             {
-                MessageBox.Show("Bạn chưa chọn dòng nào để xóa", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn chưa chọn dòng nào để xóa!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -317,54 +446,45 @@ namespace QuanLyVanPhongPham.Forms
             {
                 tblChiTiet.Rows.RemoveAt(dgvChiTietBaoGia.CurrentRow.Index);
                 CapNhatTongTien();
+                CapNhatNut();
             }
         }
 
+        // 5. Các nút nghiệp vụ (Lập mới, Lưu, Bỏ qua, Khách đặt hàng, Chuyển đơn bán, Hủy, Đóng)
+
         private void btnLapMoi_Click(object sender, EventArgs e)
         {
-            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
-            {
-                MessageBox.Show("Bạn không có quyền lập mới báo giá!",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+            if (!FunctionsNam.YeuCauQuyen("lập mới báo giá", "ADMIN", "BANHANG"))
                 return;
-            }
 
-            dangLapMoi = true;
             ResetValues();
-            txtMaCT.Text = FunctionsNam.TaoMaTuDong("BG", "BaoGia", "MaBaoGia");
+            dangLapMoi = true;
+            maBaoGiaDangChon = FunctionsNam.TaoMaTuDong("BG", "BaoGia", "MaBaoGia");
+
+            txtMaCT.Text = maBaoGiaDangChon;
             dtpNgayLap.Value = DateTime.Today;
             txtNguoiLap.Text = FunctionsNam.CurrentUsername;
             txtTrangThai.Text = "Mới lập";
-            DatTrangThaiDieuKhien("lap_moi");
+
+            CapNhatNut();
             cboKhachHang.Focus();
         }
 
         private void btnLuu_Click(object sender, EventArgs e)
         {
-            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
-            {
-                MessageBox.Show("Bạn không có quyền lưu báo giá!",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+            if (!FunctionsNam.YeuCauQuyen("lưu báo giá", "ADMIN", "BANHANG"))
                 return;
-            }
 
-            if (!dangLapMoi && txtTrangThai.Text != "Mới lập")
+            if (!DuocSuaBaoGia())
             {
                 MessageBox.Show("Chỉ được lưu báo giá ở trạng thái 'Mới lập'!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (txtMaCT.Text.Trim().Length == 0)
-            {
-                MessageBox.Show("Bạn phải bấm Lập mới để tạo mã báo giá",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
             if (cboKhachHang.SelectedIndex == -1 || cboKhachHang.SelectedValue == null)
             {
-                MessageBox.Show("Bạn phải chọn khách hàng",
+                MessageBox.Show("Bạn phải chọn khách hàng!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 cboKhachHang.Focus();
                 return;
@@ -372,7 +492,7 @@ namespace QuanLyVanPhongPham.Forms
 
             if (tblChiTiet.Rows.Count == 0)
             {
-                MessageBox.Show("Báo giá phải có ít nhất một mặt hàng",
+                MessageBox.Show("Báo giá phải có ít nhất một mặt hàng!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 cboMatHang.Focus();
                 return;
@@ -382,26 +502,11 @@ namespace QuanLyVanPhongPham.Forms
                 Functions.Connect();
 
             string maBG = txtMaCT.Text.Trim();
-            string maKH = cboKhachHang.SelectedValue.ToString();
-            string nguoiLap = txtNguoiLap.Text.Trim().Length == 0 ? FunctionsNam.CurrentUsername : txtNguoiLap.Text.Trim();
-
-            int nguoiLapId = 0;
-            if (!string.IsNullOrWhiteSpace(FunctionsNam.CurrentUserId) && int.TryParse(FunctionsNam.CurrentUserId, out int uid) && uid > 0)
-            {
-                nguoiLapId = uid;
-            }
-            else
-            {
-                string maTK = Functions.GetFieldValues(
-                    "SELECT MaTaiKhoan FROM TaiKhoan WHERE TenDangNhap = N'" + FunctionsNam.CurrentUsername.Replace("'", "''") + "'");
-                if (!int.TryParse(maTK, out nguoiLapId) || nguoiLapId <= 0)
-                    nguoiLapId = 1;
-            }
-
-            if (dangLapMoi && Functions.CheckKey("SELECT MaBaoGia FROM BaoGia WHERE MaBaoGia = N'" + maBG + "'"))
-            {
+            if (dangLapMoi && Functions.CheckKey("SELECT MaBaoGia FROM BaoGia WHERE MaBaoGia = N'" + maBG.Replace("'", "''") + "'"))
                 maBG = FunctionsNam.TaoMaTuDong("BG", "BaoGia", "MaBaoGia");
-            }
+
+            string maKH = cboKhachHang.SelectedValue.ToString();
+            int nguoiLapId = FunctionsNam.LayMaNguoiLap();
 
             SqlTransaction tran = Functions.Conn.BeginTransaction();
             try
@@ -409,7 +514,7 @@ namespace QuanLyVanPhongPham.Forms
                 if (dangLapMoi)
                 {
                     string sqlInsertBG = @"INSERT INTO BaoGia(MaBaoGia, NgayLap, MaKH, NguoiLap, TrangThai)
-                               VALUES(@MaBaoGia, @NgayLap, @MaKH, @NguoiLap, N'Mới lập')";
+                                           VALUES(@MaBaoGia, @NgayLap, @MaKH, @NguoiLap, N'Mới lập')";
                     using (SqlCommand cmdBG = new SqlCommand(sqlInsertBG, Functions.Conn, tran))
                     {
                         cmdBG.Parameters.Add("@MaBaoGia", SqlDbType.NVarChar).Value = maBG;
@@ -426,8 +531,7 @@ namespace QuanLyVanPhongPham.Forms
                     {
                         cmdUpd.Parameters.AddWithValue("@MaKH", maKH);
                         cmdUpd.Parameters.AddWithValue("@MaBaoGia", maBG);
-                        int affected = cmdUpd.ExecuteNonQuery();
-                        if (affected == 0)
+                        if (cmdUpd.ExecuteNonQuery() == 0)
                             throw new Exception("Báo giá không còn ở trạng thái 'Mới lập'.");
                     }
 
@@ -461,111 +565,122 @@ namespace QuanLyVanPhongPham.Forms
                 }
 
                 tran.Commit();
+                maBaoGiaDangChon = maBG;
                 dangLapMoi = false;
-                txtMaCT.Text = maBG;
+                Load_DataGridView();
 
                 MessageBox.Show("Lưu báo giá thành công! (Không trừ tồn kho)",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                Load_DataGridView();
-                Load_DataGridViewChiTiet(maBG);
-                DatTrangThaiDieuKhien("sua_nhap");
             }
             catch (Exception ex)
             {
                 try { tran.Rollback(); } catch { }
-                MessageBox.Show("Lỗi lưu báo giá: " + ex.Message,
+                MessageBox.Show("Lỗi lưu báo giá:\n" + ex.Message,
                     "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void btnBoQua_Click(object sender, EventArgs e)
         {
-            dangLapMoi = false;
-            ResetValues();
-            DatTrangThaiDieuKhien("khoi_tao");
+            maBaoGiaDangChon = "";
+            Load_DataGridView();
         }
 
         private void btnKhachDatHang_Click(object sender, EventArgs e)
         {
-            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
-            {
-                MessageBox.Show("Bạn không có quyền cập nhật trạng thái đặt hàng!",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+            if (!FunctionsNam.YeuCauQuyen("cập nhật trạng thái đặt hàng", "ADMIN", "BANHANG"))
                 return;
-            }
 
-            if (dangLapMoi || txtTrangThai.Text != "Mới lập")
+            if (dangLapMoi || maBaoGiaDangChon == "" || txtTrangThai.Text != "Mới lập" || tblChiTiet.Rows.Count == 0)
             {
-                MessageBox.Show("Hãy lưu báo giá 'Mới lập' trước khi chuyển sang 'Khách đặt hàng'!",
+                MessageBox.Show("Hãy lưu báo giá 'Mới lập' có mặt hàng trước khi chuyển sang 'Khách đặt hàng'!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (MessageBox.Show("Xác nhận khách đặt hàng cho báo giá này?",
-                "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show($"Xác nhận khách đặt hàng cho báo giá [{maBaoGiaDangChon}]? (Chưa trừ tồn kho)",
+                "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            try
             {
-                string sql = "UPDATE BaoGia SET TrangThai = N'Khách đặt hàng' WHERE MaBaoGia = N'" + txtMaCT.Text.Trim() + "' AND TrangThai = N'Mới lập'";
-                Functions.RunSql(sql);
-                txtTrangThai.Text = "Khách đặt hàng";
+                if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
+                    Functions.Connect();
+
+                string sql = "UPDATE BaoGia SET TrangThai = N'Khách đặt hàng' WHERE MaBaoGia = @MaBaoGia AND TrangThai = N'Mới lập'";
+                using (SqlCommand cmd = new SqlCommand(sql, Functions.Conn))
+                {
+                    cmd.Parameters.AddWithValue("@MaBaoGia", maBaoGiaDangChon);
+                    if (cmd.ExecuteNonQuery() == 0)
+                    {
+                        MessageBox.Show("Báo giá không còn ở trạng thái 'Mới lập'.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+
                 Load_DataGridView();
-                DatTrangThaiDieuKhien("chi_xem");
+                MessageBox.Show("Đã cập nhật trạng thái 'Khách đặt hàng'!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi cập nhật trạng thái:\n" + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void btnChuyenDonBan_Click(object sender, EventArgs e)
         {
-            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
-            {
-                MessageBox.Show("Bạn không có quyền chuyển báo giá sang đơn bán!",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+            if (!FunctionsNam.YeuCauQuyen("chuyển báo giá sang đơn bán", "ADMIN", "BANHANG"))
                 return;
-            }
 
-            string maBG = txtMaCT.Text.Trim();
-            if (maBG.Length == 0 || txtTrangThai.Text != "Khách đặt hàng")
+            string maBG = maBaoGiaDangChon;
+            if (dangLapMoi || maBG == "" || txtTrangThai.Text != "Khách đặt hàng" || tblChiTiet.Rows.Count == 0)
             {
                 MessageBox.Show("Chỉ báo giá ở trạng thái 'Khách đặt hàng' mới được chuyển sang Đơn bán!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (Functions.CheckKey("SELECT MaDonBan FROM DonBan WHERE MaBaoGia = N'" + maBG + "'"))
+            if (cboKhachHang.SelectedValue == null)
+            {
+                MessageBox.Show("Báo giá chưa có khách hàng hợp lệ!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (Functions.CheckKey("SELECT MaDonBan FROM DonBan WHERE MaBaoGia = N'" + maBG.Replace("'", "''") + "'"))
             {
                 MessageBox.Show("Báo giá này đã được chuyển thành đơn bán trước đó!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
                 return;
             }
 
-            if (MessageBox.Show("Chuyển báo giá này thành Đơn bán ở trạng thái 'Nháp'? (Chưa trừ tồn kho)",
-                "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (MessageBox.Show($"Chuyển báo giá [{maBG}] thành Đơn bán ở trạng thái 'Nháp'? (Chưa trừ tồn kho)",
+                "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
 
             if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
                 Functions.Connect();
 
             string maDB = FunctionsNam.TaoMaTuDong("DB", "DonBan", "MaDonBan");
+            int nguoiLapId = FunctionsNam.LayMaNguoiLap();
+            string maKH = cboKhachHang.SelectedValue.ToString();
 
             SqlTransaction tran = Functions.Conn.BeginTransaction();
-
-            int nguoiLapId = int.TryParse(FunctionsNam.CurrentUserId, out int uid) && uid > 0 ? uid : 1;
-
             try
             {
                 string sqlDB = @"INSERT INTO DonBan(MaDonBan, NgayLap, MaKH, LoaiDon, MaBaoGia, NguoiLap, TrangThai)
-                     VALUES(@MaDonBan, @NgayLap, @MaKH, N'Bán lẻ', @MaBaoGia, @NguoiLap, N'Nháp')";
+                                 VALUES(@MaDonBan, @NgayLap, @MaKH, N'Bán lẻ', @MaBaoGia, @NguoiLap, N'Nháp')";
                 using (SqlCommand cmdDB = new SqlCommand(sqlDB, Functions.Conn, tran))
                 {
                     cmdDB.Parameters.Add("@MaDonBan", SqlDbType.NVarChar).Value = maDB;
                     cmdDB.Parameters.Add("@NgayLap", SqlDbType.DateTime).Value = DateTime.Today;
-                    cmdDB.Parameters.Add("@MaKH", SqlDbType.NVarChar).Value = cboKhachHang.SelectedValue.ToString();
+                    cmdDB.Parameters.Add("@MaKH", SqlDbType.NVarChar).Value = maKH;
                     cmdDB.Parameters.Add("@MaBaoGia", SqlDbType.NVarChar).Value = maBG;
                     cmdDB.Parameters.Add("@NguoiLap", SqlDbType.Int).Value = nguoiLapId;
                     cmdDB.ExecuteNonQuery();
                 }
 
                 string sqlCT = @"INSERT INTO ChiTietBan(MaDonBan, MaHang, SoLuong, DonGiaBan, TyLeChietKhau, ThanhTien)
-                     VALUES(@MaDonBan, @MaHang, @SoLuong, @DonGiaBan, @ChietKhau, @ThanhTien)";
+                                 VALUES(@MaDonBan, @MaHang, @SoLuong, @DonGiaBan, @ChietKhau, @ThanhTien)";
                 foreach (DataRow r in tblChiTiet.Rows)
                 {
                     int sl = Convert.ToInt32(r["SoLuong"]);
@@ -586,144 +701,94 @@ namespace QuanLyVanPhongPham.Forms
                 }
 
                 string sqlUpdBG = @"UPDATE BaoGia
-                      SET TrangThai = N'Đã chuyển đơn bán'
-                      WHERE MaBaoGia = @MaBaoGia AND TrangThai = N'Khách đặt hàng'";
+                                    SET TrangThai = N'Đã chuyển đơn bán'
+                                    WHERE MaBaoGia = @MaBaoGia AND TrangThai = N'Khách đặt hàng'";
                 using (SqlCommand cmdBG = new SqlCommand(sqlUpdBG, Functions.Conn, tran))
                 {
                     cmdBG.Parameters.Add("@MaBaoGia", SqlDbType.NVarChar).Value = maBG;
-                    int rows = cmdBG.ExecuteNonQuery();
-                    if (rows == 0)
+                    if (cmdBG.ExecuteNonQuery() == 0)
                         throw new Exception("Báo giá không còn ở trạng thái 'Khách đặt hàng'.");
                 }
 
                 tran.Commit();
-                txtTrangThai.Text = "Đã chuyển đơn bán";
                 Load_DataGridView();
-                DatTrangThaiDieuKhien("chi_xem");
 
                 MessageBox.Show($"Đã tạo Đơn bán nháp [{maDB}] từ báo giá [{maBG}]! Chuyển sang form Đơn bán.",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
+                // Nếu frmDonBan đã có constructor nhận mã đơn thì đổi thành: new frmDonBan(maDB)
                 frmDonBan frmDB = new frmDonBan();
-                this.Hide();
+                Hide();
                 frmDB.ShowDialog();
-                this.Close();
+                Close();
             }
             catch (Exception ex)
             {
                 try { tran.Rollback(); } catch { }
-                MessageBox.Show("Lỗi chuyển sang đơn bán: " + ex.Message,
+                MessageBox.Show("Lỗi chuyển sang đơn bán:\n" + ex.Message,
                     "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void btnHuy_Click(object sender, EventArgs e)
         {
-            if (!FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng"))
-            {
-                MessageBox.Show("Bạn không có quyền hủy báo giá!",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+            if (!FunctionsNam.YeuCauQuyen("hủy báo giá", "ADMIN", "BANHANG"))
                 return;
-            }
 
-            if (dangLapMoi || (txtTrangThai.Text != "Mới lập" && txtTrangThai.Text != "Khách đặt hàng"))
+            if (dangLapMoi || maBaoGiaDangChon == "" || (txtTrangThai.Text != "Mới lập" && txtTrangThai.Text != "Khách đặt hàng"))
             {
                 MessageBox.Show("Chỉ được hủy báo giá đang ở trạng thái 'Mới lập' hoặc 'Khách đặt hàng'!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (MessageBox.Show("Bạn có chắc chắn muốn hủy báo giá này không?",
-                "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            string lyDo = FunctionsNam.NhapLyDoHuy("Nhập lý do hủy báo giá");
+            if (lyDo == null) return;
+            if (string.IsNullOrWhiteSpace(lyDo))
             {
-                string sql = @"UPDATE BaoGia
-                               SET TrangThai = N'Đã hủy'
-                               WHERE MaBaoGia = N'" + txtMaCT.Text.Trim() + @"'
-                                 AND TrangThai IN (N'Mới lập', N'Khách đặt hàng')";
-                Functions.RunSql(sql);
-                txtTrangThai.Text = "Đã hủy";
-                Load_DataGridView();
-                DatTrangThaiDieuKhien("chi_xem");
-            }
-        }
-
-        private void btnLoc_Click(object sender, EventArgs e)
-        {
-            if (dtpLocTuNgay.Value.Date > dtpLocDenNgay.Value.Date)
-            {
-                MessageBox.Show("Ngày bắt đầu không được lớn hơn Đến ngày!",
+                MessageBox.Show("Bạn phải nhập lý do hủy báo giá!",
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            Load_DataGridView();
-        }
 
-        private void btnLamMoi_Click(object sender, EventArgs e)
-        {
-            txtTuKhoa.Text = "";
-            cboLocTrangThai.SelectedIndex = 0;
-            dtpLocTuNgay.Value = DateTime.Today.AddDays(-30);
-            dtpLocDenNgay.Value = DateTime.Today;
-            Load_DataGridView();
+            if (MessageBox.Show($"Bạn có chắc chắn muốn hủy báo giá [{maBaoGiaDangChon}] không?",
+                "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
+                    Functions.Connect();
+
+                // Nếu bảng BaoGia trong SQL có cột LyDoHuy thì đổi thành:
+                // SET TrangThai = N'Đã hủy', LyDoHuy = @LyDoHuy và thêm cmd.Parameters.AddWithValue("@LyDoHuy", lyDo.Trim());
+                string sql = @"UPDATE BaoGia
+                               SET TrangThai = N'Đã hủy'
+                               WHERE MaBaoGia = @MaBaoGia
+                                 AND TrangThai IN (N'Mới lập', N'Khách đặt hàng')";
+                using (SqlCommand cmd = new SqlCommand(sql, Functions.Conn))
+                {
+                    cmd.Parameters.AddWithValue("@MaBaoGia", maBaoGiaDangChon);
+                    if (cmd.ExecuteNonQuery() == 0)
+                    {
+                        MessageBox.Show("Báo giá không còn ở trạng thái cho phép hủy.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+
+                Load_DataGridView();
+                txtLyDoHuy.Text = lyDo.Trim();
+                MessageBox.Show("Đã hủy báo giá thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi hủy báo giá:\n" + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnDong_Click(object sender, EventArgs e)
         {
-            this.Close();
-        }
-
-        private void CapNhatTongTien()
-        {
-            decimal tong = 0;
-            foreach (DataRow r in tblChiTiet.Rows)
-                tong += Convert.ToDecimal(r["ThanhTien"]);
-
-            txtTongTien.Text = $"{tong:N0} đ";
-            CanChinhViTriTongThanhToan();
-        }
-
-        private void ResetValues()
-        {
-            txtMaCT.Text = "";
-            dtpNgayLap.Value = DateTime.Today;
-            cboKhachHang.SelectedIndex = -1;
-            txtNguoiLap.Text = "";
-            txtTrangThai.Text = "";
-            txtLyDoHuy.Text = "";
-            if (tblChiTiet != null) tblChiTiet.Rows.Clear();
-            CapNhatTongTien();
-            ResetValuesHang();
-        }
-
-        private void ResetValuesHang()
-        {
-            cboMatHang.SelectedIndex = -1;
-            txtSoLuong.Text = "";
-            txtDonGia.Text = "0";
-            txtChietKhau.Text = "0";
-        }
-
-        private void DatTrangThaiDieuKhien(string trangThaiForm)
-        {
-            bool coQuyenSua = FunctionsNam.CoQuyen("Admin", "Nhân viên bán hàng");
-            bool choPhepNhap = coQuyenSua && (trangThaiForm == "lap_moi" || trangThaiForm == "sua_nhap");
-
-            cboKhachHang.Enabled = choPhepNhap;
-            cboMatHang.Enabled = choPhepNhap;
-            txtSoLuong.Enabled = choPhepNhap;
-            btnThemDong.Enabled = choPhepNhap;
-            btnXoaDong.Enabled = choPhepNhap;
-            btnLuu.Enabled = choPhepNhap;
-            btnBoQua.Enabled = coQuyenSua && (trangThaiForm == "lap_moi" || trangThaiForm == "sua_nhap");
-
-            btnLapMoi.Enabled = coQuyenSua && (trangThaiForm != "lap_moi");
-            btnKhachDatHang.Enabled = coQuyenSua && !dangLapMoi && (txtTrangThai.Text == "Mới lập");
-            btnChuyenDonBan.Enabled = coQuyenSua && !dangLapMoi && (txtTrangThai.Text == "Khách đặt hàng");
-            btnHuy.Enabled = coQuyenSua && !dangLapMoi &&
-                (txtTrangThai.Text == "Mới lập" || txtTrangThai.Text == "Khách đặt hàng");
-
-            if (btnDong != null)
-                btnDong.Enabled = true;
+            Close();
         }
     }
 }

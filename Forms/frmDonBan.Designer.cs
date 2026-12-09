@@ -104,6 +104,7 @@
             this.btnBoQua = new System.Windows.Forms.Button();
             this.btnLuu = new System.Windows.Forms.Button();
             this.btnLapMoi = new System.Windows.Forms.Button();
+            this.btnDong = new System.Windows.Forms.Button();
             this.flpPhien.SuspendLayout();
             this.mnuChinh.SuspendLayout();
             this.grpDanhSach.SuspendLayout();
@@ -166,7 +167,6 @@
             this.lnkDangXuat.TabIndex = 4;
             this.lnkDangXuat.TabStop = true;
             this.lnkDangXuat.Text = "Đăng xuất";
-                //this.lnkDangXuat.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkDangXuat_LinkClicked);
             // 
             // mnuChinh
             // 
@@ -219,7 +219,6 @@
             this.mnuDangXuat.Name = "mnuDangXuat";
             this.mnuDangXuat.Size = new System.Drawing.Size(167, 22);
             this.mnuDangXuat.Text = "Đăng xuất";
-                //this.mnuDangXuat.Click += new System.EventHandler(this.DangXuat_Click);
             // 
             // mnuDanhMuc
             // 
@@ -311,7 +310,7 @@
             this.mnuThoat.Name = "mnuThoat";
             this.mnuThoat.Size = new System.Drawing.Size(50, 22);
             this.mnuThoat.Text = "Thoát";
-            this.mnuThoat.Click += new System.EventHandler(this.mnuThoat_Click);
+           // this.mnuThoat.Click += new System.EventHandler(this.mnuThoat_Click);
             // 
             // label1
             // 
@@ -961,11 +960,26 @@
             this.btnLapMoi.UseVisualStyleBackColor = true;
             this.btnLapMoi.Click += new System.EventHandler(this.btnLapMoi_Click);
             // 
+            // btnDong
+            // 
+            this.btnDong.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDong.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnDong.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.btnDong.Location = new System.Drawing.Point(964, 656);
+            this.btnDong.Margin = new System.Windows.Forms.Padding(4);
+            this.btnDong.Name = "btnDong";
+            this.btnDong.Size = new System.Drawing.Size(107, 30);
+            this.btnDong.TabIndex = 50;
+            this.btnDong.Text = "Đóng";
+            this.btnDong.UseVisualStyleBackColor = true;
+            this.btnDong.Click += new System.EventHandler(this.btnDong_Click);
+            // 
             // frmDonBan
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1093, 699);
+            this.Controls.Add(this.btnDong);
             this.Controls.Add(this.btnHuy);
             this.Controls.Add(this.btnXacNhanXuatKho);
             this.Controls.Add(this.btnBoQua);
@@ -1076,5 +1090,6 @@
         private System.Windows.Forms.Button btnLapMoi;
         private System.Windows.Forms.ComboBox cboLoaiDon;
         private System.Windows.Forms.Label lblTonHienTai;
+        private System.Windows.Forms.Button btnDong;
     }
 }

@@ -674,8 +674,19 @@ namespace QuanLyVanPhongPham.Forms
             new frmBaoGia().Show();
             Close();
         }
-
         private void mnuTrangChu_Click(object sender, EventArgs e) => Close();
-        private void mnuThoat_Click(object sender, EventArgs e) => Close();
+    
+        private void frmDonBan_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (MessageBox.Show("Bạn có muốn thoát không?", "Xác nhận",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+            {
+                e.Cancel = true;
+            }
+        }
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
     }
 }

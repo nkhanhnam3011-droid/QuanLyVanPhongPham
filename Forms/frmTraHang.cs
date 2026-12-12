@@ -32,6 +32,7 @@ namespace QuanLyVanPhongPham.Forms
             {
                 FunctionsDTung.KhoiTaoPhienMacDinh();
                 lblNguoiDung.Text = FunctionsDTung.TenDangNhapHienTai;
+                lnkDangXuat.Click += lnkDangXuat_Click;
                 if (!FunctionsDTung.YeuCauQuyen("mở Quản lý Phiếu trả hàng", "ADMIN", "KHO", "BANHANG", "KETOAN"))
                 {
                     Close();
@@ -777,6 +778,13 @@ namespace QuanLyVanPhongPham.Forms
 
         private void MoForm(Form frm)
         {
+            // Nếu mở từ Trang chủ thì để frmTrangChu điều phối chuyển màn hình, tránh mở 2 lần
+            if (this.Owner is frmTrangChu)
+            {
+                frm.Dispose();
+                return;
+            }
+
             if (!KiemTraChuaLuu("chuyển màn hình"))
             {
                 frm.Dispose();
@@ -785,6 +793,21 @@ namespace QuanLyVanPhongPham.Forms
             using (frm)
             {
                 frm.ShowDialog(this);
+            }
+        }
+
+        private void lnkDangXuat_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+            {
+                mnuDangXuat.PerformClick();
+                return;
+            }
+
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                Close();
             }
         }
 
@@ -801,6 +824,9 @@ namespace QuanLyVanPhongPham.Forms
 
         private void mnuThoat_Click(object sender, EventArgs e)
         {
+            if (this.Owner is frmTrangChu)
+                return;
+
             if (!KiemTraChuaLuu("thoát phần mềm"))
                 return;
             if (MessageBox.Show("Bạn có muốn thoát phần mềm?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)

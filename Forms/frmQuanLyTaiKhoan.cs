@@ -130,12 +130,49 @@ namespace QuanLyVanPhongPham.Forms
             return true;
         }
 
+        private void ThietLapTrangThaiBanDau()
+        {
+            DangThem = false;
+
+            txtTenDN.Enabled = false;
+            txtHoTen.Enabled = false;
+            txtMatKhau.Enabled = false;
+            cboVaiTro.Enabled = false;
+
+            btnThem.Enabled = true;
+            btnSua.Enabled = false;
+            btnLuu.Enabled = false;
+            btnBoQua.Enabled = false;
+            btnDatLaiMK.Enabled = false;
+            btnKhoaMo.Enabled = false;
+            btnXoa.Enabled = false;
+            btnDong.Enabled = true;
+
+            dgvTaiKhoan.Enabled = true;
+            dgvTaiKhoan.ClearSelection();
+        }
+
         private void frmQuanLyTaiKhoan_Load(object sender, EventArgs e)
         {
             if (!KiemTraQuyen("TraCuu"))
             {
                 this.Close();
                 return;
+            }
+
+            try
+            {
+                lblNguoiDung.Text = FunctionsLy.TenDangNhap;
+                lnkDangXuat.Click += mnuDangXuat_Click;
+
+                Functions.FillCombo("SELECT MaVaiTro, TenVaiTro FROM VaiTro", cboVaiTro, "MaVaiTro", "TenVaiTro");
+                LoadDataGridView();
+                ResetValues();
+                ThietLapTrangThaiBanDau();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi tải dữ liệu tài khoản: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -177,7 +214,7 @@ namespace QuanLyVanPhongPham.Forms
             {
                 return;
             }
-            if (e.RowIndex < 0)
+            if (e.RowIndex < 0 || dgvTaiKhoan.Rows[e.RowIndex].DataBoundItem == null)
             {
                 return;
             }
@@ -364,27 +401,7 @@ namespace QuanLyVanPhongPham.Forms
 
                 LoadDataGridView();
                 ResetValues();
-
-                DangThem = false;
-
-                // Khóa các ô nhập liệu
-                txtTenDN.Enabled = false;
-                txtHoTen.Enabled = false;
-                txtMatKhau.Enabled = false;
-                cboVaiTro.Enabled = false;
-
-                // Thiết lập trạng thái các nút
-                btnThem.Enabled = true;
-                btnSua.Enabled = false;
-                btnLuu.Enabled = false;
-                btnBoQua.Enabled = false;
-                btnDatLaiMK.Enabled = false;
-                btnKhoaMo.Enabled = false;
-                btnXoa.Enabled = false;
-
-                // Mở lại bảng dữ liệu
-                dgvTaiKhoan.Enabled = true;
-                dgvTaiKhoan.ClearSelection();
+                ThietLapTrangThaiBanDau();
             }
             catch (SqlException ex)
             {
@@ -403,28 +420,7 @@ namespace QuanLyVanPhongPham.Forms
 
             // Xóa thông tin đang nhập
             ResetValues();
-
-            DangThem = false;
-
-            // Khóa các ô nhập liệu
-            txtTenDN.Enabled = false;
-            txtHoTen.Enabled = false;
-            txtMatKhau.Enabled = false;
-            cboVaiTro.Enabled = false;
-
-            // Thiết lập trạng thái các nút
-            btnThem.Enabled = true;
-            btnSua.Enabled = false;
-            btnLuu.Enabled = false;
-            btnBoQua.Enabled = false;
-            btnDatLaiMK.Enabled = false;
-            btnKhoaMo.Enabled = false;
-            btnXoa.Enabled = false;
-            btnDong.Enabled = true;
-
-            // Mở lại bảng dữ liệu
-            dgvTaiKhoan.Enabled = true;
-            dgvTaiKhoan.ClearSelection();
+            ThietLapTrangThaiBanDau();
         }
 
         //5. Nút Đặt lại mật khẩu
@@ -646,15 +642,19 @@ namespace QuanLyVanPhongPham.Forms
         //8. Nút Đóng
         private void btnDong_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Bạn có muốn đóng trang không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            Application.Exit();
+            if (MessageBox.Show("Bạn có muốn đóng trang không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                this.Close();
+            }
         }
 
         private void mnuDangXuat_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Bạn có muốn đăng xuất không?","Thông báo",MessageBoxButtons.YesNo,MessageBoxIcon.Question);
-            FunctionsLy.DangXuat();
-            this.Close();
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                this.Close();
+            }
         }
     }
 }

@@ -26,12 +26,15 @@ namespace QuanLyVanPhongPham.Forms
             txtMatKhau.Clear();
             txtTenDN.Focus();
             txtMatKhau.PasswordChar = '*';
+            this.AcceptButton = btnDangNhap;
         }
 
         private void btnThoat_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Bạn có muốn thoát không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            Application.Exit();
+            if (MessageBox.Show("Bạn có muốn thoát không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
         }
 
         private void btnDangNhap_Click(object sender, EventArgs e)
@@ -55,7 +58,18 @@ namespace QuanLyVanPhongPham.Forms
             string TenDN = txtTenDN.Text.Trim();
             string MatKhau = txtMatKhau.Text;
 
-            DataTable dt = Class.FunctionsLy.Laytaikhoan(TenDN);
+            DataTable dt;
+            try
+            {
+                // Tự cập nhật hash mật khẩu mẫu "123" nếu DB vẫn đang giữ chuỗi placeholder
+                Class.FunctionsLy.DamBaoMatKhauMau();
+                dt = Class.FunctionsLy.Laytaikhoan(TenDN);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi kết nối cơ sở dữ liệu: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
             // Kiểm tra nếu không tìm thấy tài khoản
             if (dt.Rows.Count == 0)
@@ -71,9 +85,8 @@ namespace QuanLyVanPhongPham.Forms
             //Lấy thông tin mật khẩu, trạng thái & vai trò từ cơ sở dữ liệu
             string hashMatKhau = tk["MatKhauHash"].ToString();
             int TrangThai = Convert.ToInt32(tk["TrangThai"]);
-            string VaiTro = tk["MaVaiTro"].ToString();
-            MessageBox.Show(hashMatKhau);
-            
+            string tenHienThi = tk["TenDangNhap"].ToString();
+
             // Kiểm tra mật khẩu
             if (!Class.FunctionsLy.KiemTraMatKhau(MatKhau, hashMatKhau))
             {
@@ -108,7 +121,7 @@ namespace QuanLyVanPhongPham.Forms
             this.Hide();
 
             // Mở Form trang chủ
-            using (frmTrangChu mainForm = new frmTrangChu(VaiTro))
+            using (frmTrangChu mainForm = new frmTrangChu(tenHienThi))
             {
                 mainForm.ShowDialog();
             }

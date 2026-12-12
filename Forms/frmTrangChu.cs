@@ -1,4 +1,5 @@
-﻿using System;
+﻿using QLVanPhongPham;
+using System;
 using System.Windows.Forms;
 
 namespace QuanLyVanPhongPham.Forms

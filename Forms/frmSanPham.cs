@@ -1,5 +1,4 @@
-﻿using QuanLyVanPhongPham.Class;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
@@ -7,7 +6,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
-namespace QLVanPhongPham
+namespace QuanLyVanPhongPham
 {
     /// <summary>
     /// Form quản lý văn phòng phẩm (bảng HangHoa), kèm lối vào nhanh sang frmLoaiHang và frmDonViTinh.
@@ -32,11 +31,122 @@ namespace QLVanPhongPham
         }
 
         // ==================================================================
+        // MENU ĐIỀU HƯỚNG (giống các form khác: Hệ thống, Danh mục, Nghiệp vụ, Báo cáo, Thoát)
+        // ==================================================================
+
+        /// <summary>Ẩn mục menu mà vai trò hiện tại không được mở (theo ma trận phân quyền mục 2.1.2).</summary>
+        private void PhanQuyenMenu()
+        {
+            mnuQuanLyTaiKhoan.Visible = DanhMucDb.CoQuyenHienThi("ADMIN");
+            mnuKhachHang.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "BANHANG", "KETOAN");
+            mnuNhaCungCap.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "KHO", "KETOAN");
+            mnuBaoGia.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "BANHANG", "KETOAN");
+            mnuPhieuNhap.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "KHO", "KETOAN");
+            mnuBaoCaoDoanhThu.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "KETOAN");
+            // frmSanPham, frmDonBan, frmTraHang, frmBaoCaoTonKho: cả 4 vai trò đều được mở
+        }
+
+        /// <summary>
+        /// Mở form khác theo tên lớp. Dùng Type.GetType nên code vẫn biên dịch được kể cả khi tên form
+        /// của thành viên khác thay đổi; nếu chưa có form đó sẽ báo thông báo thay vì lỗi biên dịch.
+        /// </summary>
+        private void MoForm(params string[] tenCacForm)
+        {
+            if (cheDo != CheDoNhap.Xem)
+            {
+                CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi chuyển sang form khác!");
+                return;
+            }
+
+            Type loai = null;
+            foreach (string ten in tenCacForm)
+            {
+                loai = Type.GetType("QuanLyVanPhongPham." + ten);
+                if (loai != null) break;
+            }
+            if (loai == null)
+            {
+                MessageBox.Show("Chưa có form " + tenCacForm[0] + " trong dự án.", "Thông báo",
+                                MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            Form f;
+            try
+            {
+                f = (Form)Activator.CreateInstance(loai);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không mở được " + loai.Name + ":\n" + ex.Message, "Lỗi",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            this.Hide();
+            try { f.ShowDialog(); }
+            finally { f.Dispose(); this.Show(); }
+        }
+
+        private void mnuQuanLyTaiKhoan_Click(object sender, EventArgs e) { MoForm("frmQuanLyTaiKhoan", "frmTaiKhoan"); }
+        private void mnuKhachHang_Click(object sender, EventArgs e) { MoForm("frmKhachHang"); }
+        private void mnuNhaCungCap_Click(object sender, EventArgs e) { MoForm("frmNhaCungCap"); }
+        private void mnuBaoGia_Click(object sender, EventArgs e) { MoForm("frmBaoGia"); }
+        private void mnuDonBan_Click(object sender, EventArgs e) { MoForm("frmDonBan"); }
+        private void mnuPhieuNhap_Click(object sender, EventArgs e) { MoForm("frmPhieuNhap"); }
+        private void mnuTraHang_Click(object sender, EventArgs e) { MoForm("frmTraHang"); }
+        private void mnuBaoCaoDoanhThu_Click(object sender, EventArgs e) { MoForm("frmBaoCaoDoanhThu"); }
+        private void mnuBaoCaoTonKho_Click(object sender, EventArgs e) { MoForm("frmBaoCaoTonKho"); }
+        private void mnuSanPham_Click(object sender, EventArgs e) { /* đang ở form Văn phòng phẩm */ }
+
+        private void mnuDangXuat_Click(object sender, EventArgs e)
+        {
+            if (cheDo != CheDoNhap.Xem)
+            {
+                CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi đăng xuất!");
+                return;
+            }
+            if (MessageBox.Show("Bạn có chắc chắn muốn đăng xuất không?", "Xác nhận đăng xuất",
+                                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                Application.Restart();       // khởi động lại chương trình, quay về frmDangNhap, xóa phiên cũ
+        }
+
+        private void mnuThoat_Click(object sender, EventArgs e)
+        {
+            if (cheDo != CheDoNhap.Xem)
+            {
+                CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi thoát!");
+                return;
+            }
+            if (MessageBox.Show("Bạn có chắc chắn muốn thoát chương trình không?", "Xác nhận thoát",
+                                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                Application.Exit();
+        }
+
+        // ==================================================================
         // 1. KHỞI TẠO
         // ==================================================================
         private void frmSanPham_Load(object sender, EventArgs e)
         {
-            chiTraCuu = !FunctionsNam.CoQuyen(QuyenQuanLy);
+            // Lỗi trong sự kiện Load (sai chuỗi kết nối, thiếu bảng, thiếu cột...) rất dễ bị nuốt khiến form trống,
+            // nên bắt lại và hiện nguyên nhân thật.
+            try
+            {
+                DanhMucDb.KhoiTaoPhien();
+                PhanQuyenMenu();
+                KhoiTaoForm();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không khởi tạo được frmSanPham:\n" + ex.Message +
+                    "\n\nKiểm tra: chuỗi kết nối trong FunctionsDTung, tên bảng/cột và dữ liệu mẫu.",
+                    "Lỗi khởi tạo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void KhoiTaoForm()
+        {
+            chiTraCuu = !DanhMucDb.CoQuyenHienThi(QuyenQuanLy);
 
             cboLocTrangThai.SelectedIndex = 0;
             NapComboLoc();
@@ -51,6 +161,7 @@ namespace QLVanPhongPham
                 btnLoaiHang.Enabled = false;
                 btnDonViTinh.Enabled = false;
                 this.Text += " (chỉ tra cứu)";
+                lblCheDo.Visible = true;
             }
         }
 
@@ -72,9 +183,9 @@ namespace QLVanPhongPham
         /// <summary>ComboBox lọc: có mục "Tất cả", gồm cả loại hàng đã ngừng để lọc được hàng cũ.</summary>
         private void NapComboLoc()
         {
-            string sql = "SELECT '' AS MaLoai, N'Tất cả' AS TenLoai, 0 AS Thu " +
+            string sql = "SELECT '' AS MaLoai, N'-- Tất cả loại --' AS TenLoai, 0 AS Thu " +
                          "UNION ALL SELECT MaLoai, TenLoai, 1 FROM LoaiHang ORDER BY Thu, TenLoai";
-            DataTable t = Functions.GetDataToTable(sql, new SqlParameter[0]);
+            DataTable t = DanhMucDb.GetDataToTable(sql, new SqlParameter[0]);
             cboLocLoaiHang.DataSource = null;
             cboLocLoaiHang.DisplayMember = "TenLoai";
             cboLocLoaiHang.ValueMember = "MaLoai";
@@ -88,23 +199,27 @@ namespace QLVanPhongPham
         /// </summary>
         private void NapComboNhap(string maLoaiGiu, string maDVTGiu)
         {
-            DataTable tl = Functions.GetDataToTable(
-                "SELECT MaLoai, TenLoai FROM LoaiHang WHERE TrangThai = 1 OR MaLoai = @Giu ORDER BY TenLoai",
+            DataTable tl = DanhMucDb.GetDataToTable(
+                "SELECT '' AS MaLoai, N'-- Chọn loại hàng --' AS TenLoai, 0 AS Thu " +
+                "UNION ALL SELECT MaLoai, MaLoai + N' - ' + TenLoai, 1 FROM LoaiHang WHERE TrangThai = 1 OR MaLoai = @Giu " +
+                "ORDER BY Thu, TenLoai",
                 new SqlParameter[] { new SqlParameter("@Giu", maLoaiGiu ?? "") });
             cboLoaiHang.DataSource = null;
             cboLoaiHang.DisplayMember = "TenLoai";
             cboLoaiHang.ValueMember = "MaLoai";
             cboLoaiHang.DataSource = tl;
-            cboLoaiHang.SelectedIndex = -1;
+            cboLoaiHang.SelectedIndex = 0;
 
-            DataTable td = Functions.GetDataToTable(
-                "SELECT MaDVT, TenDVT FROM DonViTinh WHERE TrangThai = 1 OR MaDVT = @Giu ORDER BY TenDVT",
+            DataTable td = DanhMucDb.GetDataToTable(
+                "SELECT '' AS MaDVT, N'-- Chọn ĐVT --' AS TenDVT, 0 AS Thu " +
+                "UNION ALL SELECT MaDVT, MaDVT + N' - ' + TenDVT, 1 FROM DonViTinh WHERE TrangThai = 1 OR MaDVT = @Giu " +
+                "ORDER BY Thu, TenDVT",
                 new SqlParameter[] { new SqlParameter("@Giu", maDVTGiu ?? "") });
             cboDonViTinh.DataSource = null;
             cboDonViTinh.DisplayMember = "TenDVT";
             cboDonViTinh.ValueMember = "MaDVT";
             cboDonViTinh.DataSource = td;
-            cboDonViTinh.SelectedIndex = -1;
+            cboDonViTinh.SelectedIndex = 0;
         }
 
         // Mở form phụ bằng ShowDialog(), đóng xong nạp lại các ComboBox (giữ lại lựa chọn đang có)
@@ -150,8 +265,8 @@ namespace QLVanPhongPham
             txtGiaBan.Clear();
             txtMucTonToiThieu.Clear();
             txtSoLuongTon.Text = "0";
-            cboLoaiHang.SelectedIndex = -1;
-            cboDonViTinh.SelectedIndex = -1;
+            cboLoaiHang.SelectedIndex = 0;
+            cboDonViTinh.SelectedIndex = 0;
             chkDangSuDung.Checked = false;
             CapNhatNut();
         }
@@ -177,7 +292,7 @@ namespace QLVanPhongPham
             btnBoQua.Enabled = !chiTraCuu && dangNhap;
 
             btnTimKiem.Enabled = !dangNhap;
-            btnHienThiTatCa.Enabled = !dangNhap;
+            btnHienThiToanBo.Enabled = !dangNhap;
             dgvHangHoa.Enabled = !dangNhap;
         }
 
@@ -199,11 +314,8 @@ namespace QLVanPhongPham
         /// <summary>QT13: kiểm tra quyền ngay trong mã xử lý của từng nút.</summary>
         private bool KiemTraQuyen()
         {
-            if (FunctionsNam.CoQuyen(QuyenQuanLy)) return true;
-            MessageBox.Show(
-                "Bạn không có quyền thực hiện thao tác này!\nChỉ Admin và Nhân viên kho được thêm, sửa, xóa văn phòng phẩm.",
-                "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Stop);
-            return false;
+            // Dùng hàm kiểm tra quyền chung của nhóm (tự hiện thông báo khi sai quyền)
+            return DanhMucDb.YeuCauQuyen("quản lý văn phòng phẩm", QuyenQuanLy);
         }
 
         // ==================================================================
@@ -237,17 +349,17 @@ namespace QLVanPhongPham
             else if (cboLocTrangThai.SelectedIndex == 2) sql += " AND h.TrangThai = 0";
             sql += " ORDER BY h.MaHang";
 
-            DataTable tbl = Functions.GetDataToTable(sql, prms.ToArray());
+            DataTable tbl = DanhMucDb.GetDataToTable(sql, prms.ToArray());
 
             dangNapDuLieu = true;
             dgvHangHoa.DataSource = tbl;
             dgvHangHoa.Columns["MaHang"].HeaderText = "Mã hàng";
             dgvHangHoa.Columns["TenHang"].HeaderText = "Tên hàng";
             dgvHangHoa.Columns["TenLoai"].HeaderText = "Loại hàng";
-            dgvHangHoa.Columns["TenDVT"].HeaderText = "Đơn vị tính";
+            dgvHangHoa.Columns["TenDVT"].HeaderText = "ĐVT";
             dgvHangHoa.Columns["GiaBan"].HeaderText = "Giá bán";
             dgvHangHoa.Columns["SoLuongTon"].HeaderText = "Số lượng tồn";
-            dgvHangHoa.Columns["MucTonToiThieu"].HeaderText = "Mức tồn tối thiểu";
+            dgvHangHoa.Columns["MucTonToiThieu"].HeaderText = "Tồn tối thiểu";
             dgvHangHoa.Columns["TenTrangThai"].HeaderText = "Trạng thái";
             dgvHangHoa.Columns["GiaBan"].DefaultCellStyle.Format = "N0";
             dgvHangHoa.Columns["GiaBan"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
@@ -257,6 +369,22 @@ namespace QLVanPhongPham
             dgvHangHoa.Columns["MaLoai"].Visible = false;
             dgvHangHoa.Columns["MaDVT"].Visible = false;
             dgvHangHoa.Columns["TrangThai"].Visible = false;
+            // Tô màu như bản mẫu: tồn = 0 đỏ đậm; tồn <= mức tối thiểu cam đậm
+            foreach (DataGridViewRow r in dgvHangHoa.Rows)
+            {
+                int ton = Convert.ToInt32(r.Cells["SoLuongTon"].Value);
+                int muc = Convert.ToInt32(r.Cells["MucTonToiThieu"].Value);
+                if (ton == 0)
+                {
+                    r.Cells["SoLuongTon"].Style.ForeColor = System.Drawing.Color.FromArgb(196, 43, 28);
+                    r.Cells["SoLuongTon"].Style.Font = new System.Drawing.Font(dgvHangHoa.Font, System.Drawing.FontStyle.Bold);
+                }
+                else if (ton <= muc)
+                {
+                    r.Cells["SoLuongTon"].Style.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
+                    r.Cells["SoLuongTon"].Style.Font = new System.Drawing.Font(dgvHangHoa.Font, System.Drawing.FontStyle.Bold);
+                }
+            }
             dgvHangHoa.ClearSelection();
             dgvHangHoa.CurrentCell = null;
             dangNapDuLieu = false;
@@ -271,7 +399,7 @@ namespace QLVanPhongPham
                                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void btnHienThiTatCa_Click(object sender, EventArgs e)
+        private void btnHienThiToanBo_Click(object sender, EventArgs e)
         {
             txtTuKhoa.Clear();
             cboLocLoaiHang.SelectedIndex = 0;
@@ -337,7 +465,7 @@ namespace QLVanPhongPham
             txtMaHang.Clear();
             txtTenHang.Clear();
             txtGiaBan.Clear();
-            txtMucTonToiThieu.Text = "0";
+            txtMucTonToiThieu.Text = "5";
             txtSoLuongTon.Text = "0";                // hàng mới luôn tồn 0, tồn chỉ tăng khi xác nhận phiếu nhập
             chkDangSuDung.Checked = true;
             cheDo = CheDoNhap.ThemMoi;
@@ -393,13 +521,13 @@ namespace QLVanPhongPham
                 txtTenHang.Focus();
                 return;
             }
-            if (cboLoaiHang.SelectedValue == null)
+            if (string.IsNullOrEmpty(Convert.ToString(cboLoaiHang.SelectedValue)))
             {
                 CanhBao("Vui lòng chọn loại hàng!");
                 cboLoaiHang.Focus();
                 return;
             }
-            if (cboDonViTinh.SelectedValue == null)
+            if (string.IsNullOrEmpty(Convert.ToString(cboDonViTinh.SelectedValue)))
             {
                 CanhBao("Vui lòng chọn đơn vị tính!");
                 cboDonViTinh.Focus();
@@ -464,14 +592,14 @@ namespace QLVanPhongPham
                 if (cheDo == CheDoNhap.ThemMoi)
                 {
                     // Hàng mới: tồn = 0, trạng thái kinh doanh = 1
-                    Functions.RunSql(
+                    DanhMucDb.RunSql(
                         "INSERT INTO HangHoa(MaHang, TenHang, MaLoai, MaDVT, GiaBan, SoLuongTon, MucTonToiThieu, TrangThai) " +
                         "VALUES(@Ma, @Ten, @Loai, @DVT, @Gia, 0, @Muc, 1)", p);
                 }
                 else
                 {
                     // Sửa: KHÔNG đụng tới SoLuongTon; đổi giá bán không ảnh hưởng chứng từ cũ vì ChiTietBan đã lưu cố định giá
-                    Functions.RunSql(
+                    DanhMucDb.RunSql(
                         "UPDATE HangHoa SET TenHang = @Ten, MaLoai = @Loai, MaDVT = @DVT, GiaBan = @Gia, MucTonToiThieu = @Muc " +
                         "WHERE MaHang = @Ma", p);
                 }
@@ -508,7 +636,7 @@ namespace QLVanPhongPham
             DataTable t;
             try
             {
-                t = Functions.GetDataToTable(
+                t = DanhMucDb.GetDataToTable(
                     "SELECT (SELECT COUNT(*) FROM ChiTietBaoGia WHERE MaHang = @Ma) AS SoBaoGia, " +
                     "       (SELECT COUNT(*) FROM ChiTietBan    WHERE MaHang = @Ma) AS SoDonBan, " +
                     "       (SELECT COUNT(*) FROM ChiTietNhap   WHERE MaHang = @Ma) AS SoPhieuNhap",
@@ -537,7 +665,7 @@ namespace QLVanPhongPham
 
             try
             {
-                Functions.RunSql("DELETE FROM HangHoa WHERE MaHang = @Ma", new SqlParameter[] { new SqlParameter("@Ma", ma) });
+                DanhMucDb.RunSql("DELETE FROM HangHoa WHERE MaHang = @Ma", new SqlParameter[] { new SqlParameter("@Ma", ma) });
             }
             catch (SqlException ex)
             {
@@ -583,7 +711,7 @@ namespace QLVanPhongPham
 
             try
             {
-                Functions.RunSql("UPDATE HangHoa SET TrangThai = @TT WHERE MaHang = @Ma",
+                DanhMucDb.RunSql("UPDATE HangHoa SET TrangThai = @TT WHERE MaHang = @Ma",
                                  new SqlParameter[] { new SqlParameter("@TT", trangThaiMoi), new SqlParameter("@Ma", ma) });
             }
             catch (SqlException ex)
@@ -627,7 +755,7 @@ namespace QLVanPhongPham
         // ==================================================================
         private static int DemBanGhi(string sql, params SqlParameter[] prms)
         {
-            DataTable t = Functions.GetDataToTable(sql, prms);
+            DataTable t = DanhMucDb.GetDataToTable(sql, prms);
             return (t.Rows.Count == 0) ? 0 : Convert.ToInt32(t.Rows[0][0]);
         }
     }

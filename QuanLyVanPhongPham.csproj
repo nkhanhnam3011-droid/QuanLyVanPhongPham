@@ -54,6 +54,7 @@
     <Compile Include="Class\FunctionsNam.cs" />
     <Compile Include="Class\FunctionsQTung.cs" />
     <Compile Include="Class\FunctionsVietAnh.cs" />
+    <Compile Include="Class\DanhMucDb.cs" />
     <Compile Include="Forms\frmBaoCaoDoanhThu.cs">
       <SubType>Form</SubType>
     </Compile>

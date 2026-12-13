@@ -1,4 +1,5 @@
 ﻿using QLVanPhongPham;
+using QuanLyVanPhongPham.Class;
 using System;
 using System.Windows.Forms;
 
@@ -19,6 +20,61 @@ namespace QuanLyVanPhongPham.Forms
 
         private void frmTrangChu_Load(object sender, EventArgs e)
         {
+            mnuDangXuat.Click += mnuDangXuat_Click;
+            lnkDangXuat.Click += mnuDangXuat_Click;
+
+            if (FunctionsLy.MaTaiKhoan > 0)
+            {
+                if (string.IsNullOrWhiteSpace(lblNguoiDung.Text) || lblNguoiDung.Text == "bỏ trống")
+                    lblNguoiDung.Text = FunctionsLy.TenDangNhap;
+
+                ApDungPhanQuyenMenu();
+            }
+        }
+
+        private void ApDungPhanQuyenMenu()
+        {
+            // Dùng biến bool thay vì đọc lại .Visible trong Form_Load (vì khi Form chưa hiện, .Visible luôn trả về false)
+            mnuTaiKhoan.Visible = FunctionsLy.CoQuyen("QuanLyTaiKhoan", "TraCuu");
+
+            bool xemSanPham = FunctionsLy.CoQuyen("HangHoa", "TraCuu");
+            bool xemKhachHang = FunctionsLy.CoQuyen("KhachHang", "TraCuu");
+            bool xemNCC = FunctionsLy.CoQuyen("NhaCungCap", "TraCuu");
+            mnuSanPham.Visible = xemSanPham;
+            mnuKhachHang.Visible = xemKhachHang;
+            mnuNhaCungCap.Visible = xemNCC;
+            mnuDanhMuc.Visible = xemSanPham || xemKhachHang || xemNCC;
+
+            bool xemBaoGia = FunctionsLy.CoQuyen("BaoGia", "TraCuu");
+            bool xemDonBan = FunctionsLy.CoQuyen("DonBan", "TraCuu");
+            bool xemPhieuNhap = FunctionsLy.CoQuyen("PhieuNhap", "TraCuu");
+            bool xemTraHang = FunctionsLy.CoQuyen("PhieuTra", "TraCuu");
+            mnuBaoGia.Visible = xemBaoGia;
+            mnuDonBan.Visible = xemDonBan;
+            mnuPhieuNhap.Visible = xemPhieuNhap;
+            mnuTraHang.Visible = xemTraHang;
+            mnuNghiepVu.Visible = xemBaoGia || xemDonBan || xemPhieuNhap || xemTraHang;
+
+            bool xemBCDoanhThu = FunctionsLy.CoQuyen("BaoCaoDoanhThu", "Xem");
+            bool xemBCTonKho = FunctionsLy.CoQuyen("BaoCaoTonKhoThap", "Xem");
+            mnuBCDoanhThu.Visible = xemBCDoanhThu;
+            mnuBCTonKho.Visible = xemBCTonKho;
+            mnuBaoCao.Visible = xemBCDoanhThu || xemBCTonKho;
+        }
+
+        private void mnuDangXuat_Click(object sender, EventArgs e)
+        {
+            if (FunctionsLy.MaTaiKhoan == 0)
+            {
+                this.Close();
+                return;
+            }
+
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                this.Close();
+            }
         }
 
         private ToolStripItem mucDuocChon;

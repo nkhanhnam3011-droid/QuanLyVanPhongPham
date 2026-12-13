@@ -18,6 +18,16 @@ namespace QuanLyVanPhongPham.Class
 
         public static void KhoiTaoPhienMacDinh()
         {
+            if (FunctionsLy.MaTaiKhoan > 0)
+            {
+                SetPhienDangNhap(
+                    FunctionsLy.MaTaiKhoan,
+                    FunctionsLy.TenDangNhap,
+                    FunctionsLy.HoTen,
+                    FunctionsLy.MaVaiTro);
+                return;
+            }
+
             if (MaTaiKhoanHienTai > 0)
                 return;
 

@@ -99,6 +99,10 @@ namespace QuanLyVanPhongPham.Class
             TenDangNhap = TenDN;
             HoTen = Hoten;
             MaVaiTro = MaVT;
+
+            // Đồng bộ phiên đăng nhập sang lớp tiện ích của các thành viên khác
+            FunctionsDTung.SetPhienDangNhap(MaTK, TenDN, Hoten, MaVT);
+            FunctionsNam.SetPhienDangNhap(MaTK, TenDN, Hoten, MaVT);
         }
 
         //5. Phân quyền
@@ -233,18 +237,64 @@ namespace QuanLyVanPhongPham.Class
             TenDangNhap = "";
             HoTen = "";
             MaVaiTro = "";
+
+            FunctionsDTung.SetPhienDangNhap(0, "", "", "");
+            FunctionsNam.SetPhienDangNhap(0, "", "", "");
         }
 
         //7. Mật khẩu
+        public static void DamBaoMatKhauMau()
+        {
+            string[] DanhSachTaiKhoan =
+            {
+                "admin",
+                "kho",
+                "banhang",
+                "ketoan",
+                "bikhoa"
+            };
+
+            string sqlKiemTra = @"SELECT TenDangNhap, MatKhauHash
+                                  FROM TaiKhoan
+                                  WHERE TenDangNhap = @TenDN";
+
+            foreach (string TenDN in DanhSachTaiKhoan)
+            {
+                DataTable dt = Functions.GetDataToTable(sqlKiemTra,
+                    new SqlParameter("@TenDN", TenDN));
+
+                if (dt.Rows.Count == 0)
+                    continue;
+
+                string hashHienTai = Convert.ToString(dt.Rows[0]["MatKhauHash"]);
+                if (!string.IsNullOrWhiteSpace(hashHienTai) &&
+                    !hashHienTai.StartsWith("THAY_BANG_HASH_", StringComparison.OrdinalIgnoreCase) &&
+                    hashHienTai.Split(':').Length == 3)
+                {
+                    continue;
+                }
+
+                string hashMatKhau = BamMatKhau("123");
+                string sqlCapNhat = @"UPDATE TaiKhoan
+                                      SET MatKhauHash = @MatKhauHash
+                                      WHERE TenDangNhap = @TenDN";
+
+                Functions.RunSql(sqlCapNhat,
+                    new SqlParameter("@MatKhauHash", hashMatKhau),
+                    new SqlParameter("@TenDN", TenDN));
+            }
+        }
+
         public static void TaoMatKhauMau()
         {
             string[] DanhSachTaiKhoan =
             {
-        "admin",
-        "banhang",
-        "ketoan",
-        "bikhoa"
-    };
+                "admin",
+                "kho",
+                "banhang",
+                "ketoan",
+                "bikhoa"
+            };
 
             foreach (string TenDN in DanhSachTaiKhoan)
             {

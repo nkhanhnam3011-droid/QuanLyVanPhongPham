@@ -1,5 +1,4 @@
-﻿using QLVanPhongPham;
-using QuanLyVanPhongPham.Class;
+﻿using QuanLyVanPhongPham.Class;
 using System;
 using System.Windows.Forms;
 

@@ -22,7 +22,32 @@ namespace QuanLyVanPhongPham.Forms
 
         private void frmKhachHang_Load(object sender, EventArgs e)
         {
+            lblNguoiDung.Text = FunctionsVietAnh.TenDangNhapHienTai;
+            lnkDangXuat.Click += lnkDangXuat_Click;
+
+            if (!FunctionsVietAnh.YeuCauQuyen("mở Quản lý Khách hàng", "ADMIN", "BANHANG", "KETOAN"))
+            {
+                Close();
+                return;
+            }
+
+            PhanQuyenMenu();
+            CapNhatQuyen();
             LoadDanhSach();
+        }
+
+        private void CapNhatQuyen()
+        {
+            bool coQuyenSua = FunctionsVietAnh.CoQuyen("ADMIN", "BANHANG");
+            txtMaKH.ReadOnly = !coQuyenSua;
+            txtTenKH.ReadOnly = !coQuyenSua;
+            txtDiaChi.ReadOnly = !coQuyenSua;
+            txtDienThoai.ReadOnly = !coQuyenSua;
+            chkTrangThai.Enabled = coQuyenSua;
+
+            btnThem.Enabled = coQuyenSua;
+            btnSua.Enabled = coQuyenSua;
+            btnXoa.Enabled = coQuyenSua;
         }
 
         private void LoadDanhSach(string tuKhoa = "")
@@ -59,6 +84,9 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnThem_Click(object sender, EventArgs e)
         {
+            if (!FunctionsVietAnh.YeuCauQuyen("thêm khách hàng", "ADMIN", "BANHANG"))
+                return;
+
             if (string.IsNullOrWhiteSpace(txtMaKH.Text) || string.IsNullOrWhiteSpace(txtTenKH.Text))
             {
                 MessageBox.Show("Vui lòng nhập mã và tên khách hàng.");
@@ -79,6 +107,9 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnSua_Click(object sender, EventArgs e)
         {
+            if (!FunctionsVietAnh.YeuCauQuyen("sửa khách hàng", "ADMIN", "BANHANG"))
+                return;
+
             if (string.IsNullOrWhiteSpace(txtMaKH.Text))
             {
                 MessageBox.Show("Chọn khách hàng cần sửa.");
@@ -99,6 +130,9 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnXoa_Click(object sender, EventArgs e)
         {
+            if (!FunctionsVietAnh.YeuCauQuyen("xóa khách hàng", "ADMIN", "BANHANG"))
+                return;
+
             if (string.IsNullOrWhiteSpace(txtMaKH.Text))
             {
                 MessageBox.Show("Chọn khách hàng cần xóa.");
@@ -153,6 +187,32 @@ namespace QuanLyVanPhongPham.Forms
             txtDienThoai.Text = Convert.ToString(row.Cells["Điện thoại"].Value);
             chkTrangThai.Checked = Convert.ToString(row.Cells["Trạng thái"].Value) == "Đang hoạt động";
             txtMaKH.Enabled = false;
+        }
+
+        // Phân quyền thanh menu và đăng xuất (giống Đ Tùng)
+        private void PhanQuyenMenu()
+        {
+            mnuTaiKhoan.Visible = FunctionsVietAnh.CoQuyen("ADMIN");
+            mnuKhachHang.Visible = FunctionsVietAnh.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuNhaCungCap.Visible = FunctionsVietAnh.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBaoGia.Visible = FunctionsVietAnh.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuPhieuNhap.Visible = FunctionsVietAnh.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBCDoanhThu.Visible = FunctionsVietAnh.CoQuyen("ADMIN", "KETOAN");
+        }
+
+        private void lnkDangXuat_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+            {
+                mnuDangXuat.PerformClick();
+                return;
+            }
+
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                Close();
+            }
         }
     }
 }

@@ -26,14 +26,16 @@ namespace QuanLyVanPhongPham.Forms
                 if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
                     Functions.Connect();
 
-                if (!string.IsNullOrWhiteSpace(FunctionsNam.CurrentUsername))
-                    lblNguoiDung.Text = $"{FunctionsNam.CurrentUsername} ({FunctionsNam.CurrentRole})";
+                lblNguoiDung.Text = FunctionsNam.TenDangNhapHienTai;
+                lnkDangXuat.Click += lnkDangXuat_Click;
 
-                if (!FunctionsNam.YeuCauQuyen("mở Quản lý Báo giá", "ADMIN", "BANHANG", "KHO", "KETOAN"))
+                if (!FunctionsNam.YeuCauQuyen("mở Quản lý Báo giá", "ADMIN", "BANHANG", "KETOAN"))
                 {
                     Close();
                     return;
                 }
+
+                PhanQuyenMenu();
 
                 // Khóa các ô chỉ đọc & căn phải ô tổng tiền giống frmDonBan
                 txtMaCT.ReadOnly = true;
@@ -463,7 +465,7 @@ namespace QuanLyVanPhongPham.Forms
 
             txtMaCT.Text = maBaoGiaDangChon;
             dtpNgayLap.Value = DateTime.Today;
-            txtNguoiLap.Text = FunctionsNam.CurrentUsername;
+            txtNguoiLap.Text = FunctionsNam.TenDangNhapHienTai;
             txtTrangThai.Text = "Mới lập";
 
             CapNhatNut();
@@ -582,6 +584,9 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnBoQua_Click(object sender, EventArgs e)
         {
+            if (!FunctionsNam.YeuCauQuyen("bỏ qua thay đổi báo giá", "ADMIN", "BANHANG"))
+                return;
+
             maBaoGiaDangChon = "";
             Load_DataGridView();
         }
@@ -789,6 +794,33 @@ namespace QuanLyVanPhongPham.Forms
         private void btnDong_Click(object sender, EventArgs e)
         {
             Close();
+        }
+
+        // 6. Phân quyền thanh menu và đăng xuất (giống Đ Tùng)
+
+        private void PhanQuyenMenu()
+        {
+            mnuTaiKhoan.Visible = FunctionsNam.CoQuyen("ADMIN");
+            mnuKhachHang.Visible = FunctionsNam.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuNhaCungCap.Visible = FunctionsNam.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBaoGia.Visible = FunctionsNam.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuPhieuNhap.Visible = FunctionsNam.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBCDoanhThu.Visible = FunctionsNam.CoQuyen("ADMIN", "KETOAN");
+        }
+
+        private void lnkDangXuat_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+            {
+                mnuDangXuat.PerformClick();
+                return;
+            }
+
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                Close();
+            }
         }
     }
 }

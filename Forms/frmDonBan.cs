@@ -31,13 +31,16 @@ namespace QuanLyVanPhongPham.Forms
                 if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
                     Functions.Connect();
 
-                lblNguoiDung.Text = $"{FunctionsNam.CurrentUsername} ({FunctionsNam.CurrentRole})";
+                lblNguoiDung.Text = FunctionsNam.TenDangNhapHienTai;
+                lnkDangXuat.Click += lnkDangXuat_Click;
 
                 if (!FunctionsNam.YeuCauQuyen("mở Quản lý Đơn bán", "ADMIN", "BANHANG", "KHO", "KETOAN"))
                 {
                     Close();
                     return;
                 }
+
+                PhanQuyenMenu();
 
                 // Khóa các ô chỉ đọc
                 txtMaCT.ReadOnly = true;
@@ -459,7 +462,7 @@ namespace QuanLyVanPhongPham.Forms
             txtMaCT.Text = maDonDangChon;
             dtpNgayLap.Value = DateTime.Today;
             cboLoaiDon.SelectedIndex = 0;
-            txtNguoiLap.Text = FunctionsNam.CurrentUsername;
+            txtNguoiLap.Text = FunctionsNam.TenDangNhapHienTai;
             txtTrangThai.Text = "Nháp";
 
             CapNhatNut();
@@ -567,6 +570,8 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnBoQua_Click(object sender, EventArgs e)
         {
+            if (!FunctionsNam.YeuCauQuyen("bỏ qua thay đổi đơn bán", "ADMIN", "BANHANG")) return;
+
             maDonDangChon = "";
             Load_DataGridView();
         }
@@ -671,11 +676,15 @@ namespace QuanLyVanPhongPham.Forms
 
         private void mnuBaoGia_Click(object sender, EventArgs e)
         {
+            if (this.Owner is frmTrangChu)
+                return;
+
             new frmBaoGia().Show();
             Close();
         }
+
         private void mnuTrangChu_Click(object sender, EventArgs e) => Close();
-    
+
         private void frmDonBan_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (MessageBox.Show("Bạn có muốn thoát không?", "Xác nhận",
@@ -684,9 +693,37 @@ namespace QuanLyVanPhongPham.Forms
                 e.Cancel = true;
             }
         }
+
         private void btnDong_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        // 6. Phân quyền thanh menu và đăng xuất (giống Đ Tùng)
+
+        private void PhanQuyenMenu()
+        {
+            mnuTaiKhoan.Visible = FunctionsNam.CoQuyen("ADMIN");
+            mnuKhachHang.Visible = FunctionsNam.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuNhaCungCap.Visible = FunctionsNam.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBaoGia.Visible = FunctionsNam.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuPhieuNhap.Visible = FunctionsNam.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBCDoanhThu.Visible = FunctionsNam.CoQuyen("ADMIN", "KETOAN");
+        }
+
+        private void lnkDangXuat_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+            {
+                mnuDangXuat.PerformClick();
+                return;
+            }
+
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                Close();
+            }
         }
     }
 }

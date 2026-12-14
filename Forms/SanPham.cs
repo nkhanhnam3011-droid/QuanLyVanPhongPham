@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using QuanLyVanPhongPham.Class;
 
 namespace QuanLyVanPhongPham
 {
@@ -37,12 +38,12 @@ namespace QuanLyVanPhongPham
         /// <summary>Ẩn mục menu mà vai trò hiện tại không được mở (theo ma trận phân quyền mục 2.1.2).</summary>
         private void PhanQuyenMenu()
         {
-            mnuQuanLyTaiKhoan.Visible = DanhMucDb.CoQuyenHienThi("ADMIN");
-            mnuKhachHang.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "BANHANG", "KETOAN");
-            mnuNhaCungCap.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "KHO", "KETOAN");
-            mnuBaoGia.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "BANHANG", "KETOAN");
-            mnuPhieuNhap.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "KHO", "KETOAN");
-            mnuBaoCaoDoanhThu.Visible = DanhMucDb.CoQuyenHienThi("ADMIN", "KETOAN");
+            mnuQuanLyTaiKhoan.Visible = FunctionsQTung.CoQuyen("ADMIN");
+            mnuKhachHang.Visible = FunctionsQTung.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuNhaCungCap.Visible = FunctionsQTung.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBaoGia.Visible = FunctionsQTung.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuPhieuNhap.Visible = FunctionsQTung.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBaoCaoDoanhThu.Visible = FunctionsQTung.CoQuyen("ADMIN", "KETOAN");
             // frmSanPham, frmDonBan, frmTraHang, frmBaoCaoTonKho: cả 4 vai trò đều được mở
         }
 
@@ -132,6 +133,12 @@ namespace QuanLyVanPhongPham
             // nên bắt lại và hiện nguyên nhân thật.
             try
             {
+                if (!FunctionsQTung.YeuCauQuyen("mở Quản lý văn phòng phẩm", "ADMIN", "KHO", "BANHANG", "KETOAN"))
+                {
+                    Close();
+                    return;
+                }
+
                 DanhMucDb.KhoiTaoPhien();
                 PhanQuyenMenu();
                 KhoiTaoForm();
@@ -146,7 +153,7 @@ namespace QuanLyVanPhongPham
 
         private void KhoiTaoForm()
         {
-            chiTraCuu = !DanhMucDb.CoQuyenHienThi(QuyenQuanLy);
+            chiTraCuu = !FunctionsQTung.CoQuyen(QuyenQuanLy);
 
             cboLocTrangThai.SelectedIndex = 0;
             NapComboLoc();
@@ -225,6 +232,8 @@ namespace QuanLyVanPhongPham
         // Mở form phụ bằng ShowDialog(), đóng xong nạp lại các ComboBox (giữ lại lựa chọn đang có)
         private void btnLoaiHang_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyen()) return;
+
             string dangChonLoc = Convert.ToString(cboLocLoaiHang.SelectedValue);
             string dangChonNhap = Convert.ToString(cboLoaiHang.SelectedValue);
             string dvt = Convert.ToString(cboDonViTinh.SelectedValue);
@@ -242,6 +251,8 @@ namespace QuanLyVanPhongPham
 
         private void btnDonViTinh_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyen()) return;
+
             string loai = Convert.ToString(cboLoaiHang.SelectedValue);
             string dangChonNhap = Convert.ToString(cboDonViTinh.SelectedValue);
 
@@ -314,8 +325,7 @@ namespace QuanLyVanPhongPham
         /// <summary>QT13: kiểm tra quyền ngay trong mã xử lý của từng nút.</summary>
         private bool KiemTraQuyen()
         {
-            // Dùng hàm kiểm tra quyền chung của nhóm (tự hiện thông báo khi sai quyền)
-            return DanhMucDb.YeuCauQuyen("quản lý văn phòng phẩm", QuyenQuanLy);
+            return FunctionsQTung.YeuCauQuyen("quản lý văn phòng phẩm", QuyenQuanLy);
         }
 
         // ==================================================================
@@ -488,6 +498,8 @@ namespace QuanLyVanPhongPham
 
         private void btnBoQua_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyen()) return;
+
             ResetValues();
             NapComboNhap(null, null);
             dgvHangHoa.ClearSelection();

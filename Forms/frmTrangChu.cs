@@ -1,5 +1,7 @@
 ﻿using QuanLyVanPhongPham.Class;
 using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace QuanLyVanPhongPham.Forms
@@ -31,6 +33,7 @@ namespace QuanLyVanPhongPham.Forms
                 ApDungPhanQuyenMenu();
             }
         }
+
         private void CapNhatThongTinPhien()
         {
             string tenHienThi = !string.IsNullOrWhiteSpace(FunctionsLy.HoTen)
@@ -65,12 +68,12 @@ namespace QuanLyVanPhongPham.Forms
             lblLoiChao.Text = $"Xin chào, {tenHienThi}";
             lblVaiTro.Text = $"Vai trò: {tenVaiTro}";
             lblPhienDangNhap.Text = $"Phiên: {DateTime.Now:dd/MM/yyyy - HH:mm}";
-            lblNguoiDung.Text = $"{tenDangNhap} ({maVaiTro})";
+            lblNguoiDung.Text = tenDangNhap;
         }
         private void ApDungPhanQuyenMenu()
         {
-            // Dùng biến bool thay vì đọc lại .Visible trong Form_Load (vì khi Form chưa hiện, .Visible luôn trả về false)
-            mnuTaiKhoan.Visible = FunctionsLy.CoQuyen("QuanLyTaiKhoan", "TraCuu");
+            bool xemTaiKhoan = FunctionsLy.CoQuyen("QuanLyTaiKhoan", "TraCuu");
+            mnuTaiKhoan.Visible = xemTaiKhoan;
 
             bool xemSanPham = FunctionsLy.CoQuyen("HangHoa", "TraCuu");
             bool xemKhachHang = FunctionsLy.CoQuyen("KhachHang", "TraCuu");
@@ -95,6 +98,18 @@ namespace QuanLyVanPhongPham.Forms
             mnuBCDoanhThu.Visible = xemBCDoanhThu;
             mnuBCTonKho.Visible = xemBCTonKho;
             mnuBaoCao.Visible = xemBCDoanhThu || xemBCTonKho;
+
+            // Ẩn/hiện các nút truy cập nhanh theo đúng quyền của tài khoản đang đăng nhập
+            btnTaiKhoan.Visible = xemTaiKhoan;
+            btnSanPham.Visible = xemSanPham;
+            btnKhachHang.Visible = xemKhachHang;
+            btnNhaCungCap.Visible = xemNCC;
+            btnBaoGia.Visible = xemBaoGia;
+            btnDonBan.Visible = xemDonBan;
+            btnPhieuNhap.Visible = xemPhieuNhap;
+            btnTraHang.Visible = xemTraHang;
+            btnBCDoanhThu.Visible = xemBCDoanhThu;
+            btnBCTonKho.Visible = xemBCTonKho;
         }
 
         private void mnuDangXuat_Click(object sender, EventArgs e)

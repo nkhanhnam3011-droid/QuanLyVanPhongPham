@@ -203,10 +203,9 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Database\" />
-    <Folder Include="Images\" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Resources\cuahang.png" />
+    <None Include="Images\cuahang.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

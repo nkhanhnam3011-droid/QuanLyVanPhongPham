@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using QuanLyVanPhongPham.Class;
+using QuanLyVanPhongPham.Forms;
 
 namespace QuanLyVanPhongPham
 {
@@ -38,12 +39,12 @@ namespace QuanLyVanPhongPham
         /// <summary>Ẩn mục menu mà vai trò hiện tại không được mở (theo ma trận phân quyền mục 2.1.2).</summary>
         private void PhanQuyenMenu()
         {
-            mnuQuanLyTaiKhoan.Visible = FunctionsQTung.CoQuyen("ADMIN");
+            mnuTaiKhoan.Visible = FunctionsQTung.CoQuyen("ADMIN");
             mnuKhachHang.Visible = FunctionsQTung.CoQuyen("ADMIN", "BANHANG", "KETOAN");
             mnuNhaCungCap.Visible = FunctionsQTung.CoQuyen("ADMIN", "KHO", "KETOAN");
             mnuBaoGia.Visible = FunctionsQTung.CoQuyen("ADMIN", "BANHANG", "KETOAN");
             mnuPhieuNhap.Visible = FunctionsQTung.CoQuyen("ADMIN", "KHO", "KETOAN");
-            mnuBaoCaoDoanhThu.Visible = FunctionsQTung.CoQuyen("ADMIN", "KETOAN");
+            mnuBCDoanhThu.Visible = FunctionsQTung.CoQuyen("ADMIN", "KETOAN");
             // frmSanPham, frmDonBan, frmTraHang, frmBaoCaoTonKho: cả 4 vai trò đều được mở
         }
 
@@ -53,6 +54,10 @@ namespace QuanLyVanPhongPham
         /// </summary>
         private void MoForm(params string[] tenCacForm)
         {
+            // Nếu mở từ Trang chủ thì để frmTrangChu điều phối chuyển màn hình, tránh mở trùng
+            if (this.Owner is frmTrangChu)
+                return;
+
             if (cheDo != CheDoNhap.Xem)
             {
                 CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi chuyển sang form khác!");
@@ -62,7 +67,7 @@ namespace QuanLyVanPhongPham
             Type loai = null;
             foreach (string ten in tenCacForm)
             {
-                loai = Type.GetType("QuanLyVanPhongPham." + ten);
+                loai = Type.GetType("QuanLyVanPhongPham.Forms." + ten) ?? Type.GetType("QuanLyVanPhongPham." + ten);
                 if (loai != null) break;
             }
             if (loai == null)
@@ -100,20 +105,55 @@ namespace QuanLyVanPhongPham
         private void mnuBaoCaoTonKho_Click(object sender, EventArgs e) { MoForm("frmBaoCaoTonKho"); }
         private void mnuSanPham_Click(object sender, EventArgs e) { /* đang ở form Văn phòng phẩm */ }
 
-        private void mnuDangXuat_Click(object sender, EventArgs e)
+        private void mnuTrangChu_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+                return;
+            this.Close();
+        }
+
+        private void lnkDangXuat_Click(object sender, EventArgs e)
         {
             if (cheDo != CheDoNhap.Xem)
             {
                 CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi đăng xuất!");
                 return;
             }
-            if (MessageBox.Show("Bạn có chắc chắn muốn đăng xuất không?", "Xác nhận đăng xuất",
+            if (this.Owner is frmTrangChu)
+            {
+                mnuDangXuat.PerformClick();
+                return;
+            }
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo",
                                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                Application.Restart();       // khởi động lại chương trình, quay về frmDangNhap, xóa phiên cũ
+            {
+                FunctionsLy.DangXuat();
+                this.Close();
+            }
+        }
+
+        private void mnuDangXuat_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+                return;
+
+            if (cheDo != CheDoNhap.Xem)
+            {
+                CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi đăng xuất!");
+                return;
+            }
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo",
+                                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                this.Close();
+            }
         }
 
         private void mnuThoat_Click(object sender, EventArgs e)
         {
+            if (this.Owner is frmTrangChu)
+                return;
             if (cheDo != CheDoNhap.Xem)
             {
                 CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi thoát!");
@@ -139,6 +179,10 @@ namespace QuanLyVanPhongPham
                     return;
                 }
 
+                lblNguoiDung.Text = FunctionsQTung.TenDangNhapHienTai;
+                flpPhien.Left = this.ClientSize.Width - flpPhien.PreferredSize.Width - 12;
+                lnkDangXuat.Click += lnkDangXuat_Click;
+
                 DanhMucDb.KhoiTaoPhien();
                 PhanQuyenMenu();
                 KhoiTaoForm();
@@ -146,7 +190,7 @@ namespace QuanLyVanPhongPham
             catch (Exception ex)
             {
                 MessageBox.Show("Không khởi tạo được frmSanPham:\n" + ex.Message +
-                    "\n\nKiểm tra: chuỗi kết nối trong FunctionsDTung, tên bảng/cột và dữ liệu mẫu.",
+                    "\n\nKiểm tra: chuỗi kết nối trong App.config, tên bảng/cột và dữ liệu mẫu.",
                     "Lỗi khởi tạo", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -239,6 +283,13 @@ namespace QuanLyVanPhongPham
             string dvt = Convert.ToString(cboDonViTinh.SelectedValue);
 
             using (frmLoaiHang f = new frmLoaiHang()) { f.ShowDialog(this); }
+            if (FunctionsLy.MaTaiKhoan == 0)
+            {
+                if (this.Owner is frmTrangChu) this.Owner.Close();
+                this.Close();
+                return;
+            }
+            if (this.IsDisposed || !this.Visible) return;
 
             NapComboLoc();
             if (!string.IsNullOrEmpty(dangChonLoc)) cboLocLoaiHang.SelectedValue = dangChonLoc;
@@ -257,6 +308,13 @@ namespace QuanLyVanPhongPham
             string dangChonNhap = Convert.ToString(cboDonViTinh.SelectedValue);
 
             using (frmDonViTinh f = new frmDonViTinh()) { f.ShowDialog(this); }
+            if (FunctionsLy.MaTaiKhoan == 0)
+            {
+                if (this.Owner is frmTrangChu) this.Owner.Close();
+                this.Close();
+                return;
+            }
+            if (this.IsDisposed || !this.Visible) return;
 
             NapComboNhap(loai, dangChonNhap);
             if (!string.IsNullOrEmpty(loai)) cboLoaiHang.SelectedValue = loai;

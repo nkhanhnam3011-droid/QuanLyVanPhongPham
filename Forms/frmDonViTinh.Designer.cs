@@ -17,9 +17,16 @@
 
         private void InitializeComponent()
         {
+            this.flpPhien = new System.Windows.Forms.FlowLayoutPanel();
+            this.lblTaiKhoan = new System.Windows.Forms.Label();
+            this.lblNguoiDung = new System.Windows.Forms.Label();
+            this.lblPhanCachPhien = new System.Windows.Forms.Label();
+            this.lnkDangXuat = new System.Windows.Forms.LinkLabel();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.mnuHeThong = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuQuanLyTaiKhoan = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuTrangChu = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuTaiKhoan = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuDangXuat = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuDanhMuc = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuSanPham = new System.Windows.Forms.ToolStripMenuItem();
@@ -31,8 +38,8 @@
             this.mnuPhieuNhap = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuTraHang = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuBaoCao = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuBaoCaoDoanhThu = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuBaoCaoTonKho = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuBCDoanhThu = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuBCTonKho = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuThoat = new System.Windows.Forms.ToolStripMenuItem();
             this.grpTimKiem = new System.Windows.Forms.GroupBox();
             this.lblTuKhoa = new System.Windows.Forms.Label();
@@ -55,11 +62,48 @@
             this.btnLuu = new System.Windows.Forms.Button();
             this.btnBoQua = new System.Windows.Forms.Button();
             this.btnDong = new System.Windows.Forms.Button();
+            this.flpPhien.SuspendLayout();
             this.menuStrip1.SuspendLayout();
             this.grpTimKiem.SuspendLayout();
             this.grpThongTin.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvDonViTinh)).BeginInit();
             this.SuspendLayout();
+            // flpPhien
+            this.flpPhien.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.flpPhien.AutoSize = true;
+            this.flpPhien.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.flpPhien.BackColor = System.Drawing.Color.Transparent;
+            this.flpPhien.Controls.Add(this.lblTaiKhoan);
+            this.flpPhien.Controls.Add(this.lblNguoiDung);
+            this.flpPhien.Controls.Add(this.lblPhanCachPhien);
+            this.flpPhien.Controls.Add(this.lnkDangXuat);
+            this.flpPhien.Location = new System.Drawing.Point(535, 4);
+            this.flpPhien.Name = "flpPhien";
+            this.flpPhien.Size = new System.Drawing.Size(230, 17);
+            this.flpPhien.WrapContents = false;
+            // lblTaiKhoan
+            this.lblTaiKhoan.AutoSize = true;
+            this.lblTaiKhoan.ForeColor = System.Drawing.Color.MidnightBlue;
+            this.lblTaiKhoan.Margin = new System.Windows.Forms.Padding(3, 0, 3, 0);
+            this.lblTaiKhoan.Name = "lblTaiKhoan";
+            this.lblTaiKhoan.Text = "Tài khoản:";
+            // lblNguoiDung
+            this.lblNguoiDung.AutoSize = true;
+            this.lblNguoiDung.Margin = new System.Windows.Forms.Padding(3, 0, 3, 0);
+            this.lblNguoiDung.Name = "lblNguoiDung";
+            this.lblNguoiDung.Text = "bỏ trống";
+            // lblPhanCachPhien
+            this.lblPhanCachPhien.AutoSize = true;
+            this.lblPhanCachPhien.Margin = new System.Windows.Forms.Padding(3, 0, 3, 0);
+            this.lblPhanCachPhien.Name = "lblPhanCachPhien";
+            this.lblPhanCachPhien.Text = "|";
+            // lnkDangXuat
+            this.lnkDangXuat.AutoSize = true;
+            this.lnkDangXuat.LinkBehavior = System.Windows.Forms.LinkBehavior.NeverUnderline;
+            this.lnkDangXuat.Margin = new System.Windows.Forms.Padding(3, 0, 3, 0);
+            this.lnkDangXuat.Name = "lnkDangXuat";
+            this.lnkDangXuat.TabStop = true;
+            this.lnkDangXuat.Text = "Đăng xuất";
             // menuStrip1
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.mnuHeThong, this.mnuDanhMuc, this.mnuNghiepVu, this.mnuBaoCao, this.mnuThoat });
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
@@ -68,10 +112,14 @@
             // mnuHeThong
             this.mnuHeThong.Name = "mnuHeThong";
             this.mnuHeThong.Text = "Hệ thống";
-            this.mnuHeThong.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { this.mnuQuanLyTaiKhoan, this.mnuDangXuat });
-            this.mnuQuanLyTaiKhoan.Name = "mnuQuanLyTaiKhoan";
-            this.mnuQuanLyTaiKhoan.Text = "Quản lý tài khoản";
-            this.mnuQuanLyTaiKhoan.Click += new System.EventHandler(this.mnuQuanLyTaiKhoan_Click);
+            this.mnuHeThong.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { this.mnuTrangChu, this.mnuTaiKhoan, this.toolStripSeparator1, this.mnuDangXuat });
+            this.mnuTrangChu.Name = "mnuTrangChu";
+            this.mnuTrangChu.Text = "Trang chủ";
+            this.mnuTrangChu.Click += new System.EventHandler(this.mnuTrangChu_Click);
+            this.mnuTaiKhoan.Name = "mnuTaiKhoan";
+            this.mnuTaiKhoan.Text = "Quản lý tài khoản";
+            this.mnuTaiKhoan.Click += new System.EventHandler(this.mnuQuanLyTaiKhoan_Click);
+            this.toolStripSeparator1.Name = "toolStripSeparator1";
             this.mnuDangXuat.Name = "mnuDangXuat";
             this.mnuDangXuat.Text = "Đăng xuất";
             this.mnuDangXuat.Click += new System.EventHandler(this.mnuDangXuat_Click);
@@ -107,13 +155,13 @@
             // mnuBaoCao
             this.mnuBaoCao.Name = "mnuBaoCao";
             this.mnuBaoCao.Text = "Báo cáo";
-            this.mnuBaoCao.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { this.mnuBaoCaoDoanhThu, this.mnuBaoCaoTonKho });
-            this.mnuBaoCaoDoanhThu.Name = "mnuBaoCaoDoanhThu";
-            this.mnuBaoCaoDoanhThu.Text = "Doanh thu và bán chạy";
-            this.mnuBaoCaoDoanhThu.Click += new System.EventHandler(this.mnuBaoCaoDoanhThu_Click);
-            this.mnuBaoCaoTonKho.Name = "mnuBaoCaoTonKho";
-            this.mnuBaoCaoTonKho.Text = "Trạng thái đơn và tồn thấp";
-            this.mnuBaoCaoTonKho.Click += new System.EventHandler(this.mnuBaoCaoTonKho_Click);
+            this.mnuBaoCao.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { this.mnuBCDoanhThu, this.mnuBCTonKho });
+            this.mnuBCDoanhThu.Name = "mnuBCDoanhThu";
+            this.mnuBCDoanhThu.Text = "Doanh thu và mặt hàng bán chạy";
+            this.mnuBCDoanhThu.Click += new System.EventHandler(this.mnuBaoCaoDoanhThu_Click);
+            this.mnuBCTonKho.Name = "mnuBCTonKho";
+            this.mnuBCTonKho.Text = "Trạng thái đơn và hàng tồn";
+            this.mnuBCTonKho.Click += new System.EventHandler(this.mnuBaoCaoTonKho_Click);
             // mnuThoat
             this.mnuThoat.Name = "mnuThoat";
             this.mnuThoat.Text = "Thoát";
@@ -281,6 +329,7 @@
             this.MinimumSize = new System.Drawing.Size(796, 591);
             this.Name = "frmDonViTinh";
             this.Text = "Quản lý Đơn vị tính";
+            this.Controls.Add(this.flpPhien);
             this.Controls.Add(this.menuStrip1);
             this.MainMenuStrip = this.menuStrip1;
             this.Controls.Add(this.grpTimKiem);
@@ -310,6 +359,8 @@
             this.txtMaDVT.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtMa_KeyPress);
             this.dgvDonViTinh.SelectionChanged += new System.EventHandler(this.dgv_SelectionChanged);
             ((System.ComponentModel.ISupportInitialize)(this.dgvDonViTinh)).EndInit();
+            this.flpPhien.ResumeLayout(false);
+            this.flpPhien.PerformLayout();
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.grpTimKiem.ResumeLayout(false);
@@ -322,9 +373,16 @@
 
         #endregion
 
+        private System.Windows.Forms.FlowLayoutPanel flpPhien;
+        private System.Windows.Forms.Label lblTaiKhoan;
+        private System.Windows.Forms.Label lblNguoiDung;
+        private System.Windows.Forms.Label lblPhanCachPhien;
+        private System.Windows.Forms.LinkLabel lnkDangXuat;
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem mnuHeThong;
-        private System.Windows.Forms.ToolStripMenuItem mnuQuanLyTaiKhoan;
+        private System.Windows.Forms.ToolStripMenuItem mnuTrangChu;
+        private System.Windows.Forms.ToolStripMenuItem mnuTaiKhoan;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         private System.Windows.Forms.ToolStripMenuItem mnuDangXuat;
         private System.Windows.Forms.ToolStripMenuItem mnuDanhMuc;
         private System.Windows.Forms.ToolStripMenuItem mnuSanPham;
@@ -336,8 +394,8 @@
         private System.Windows.Forms.ToolStripMenuItem mnuPhieuNhap;
         private System.Windows.Forms.ToolStripMenuItem mnuTraHang;
         private System.Windows.Forms.ToolStripMenuItem mnuBaoCao;
-        private System.Windows.Forms.ToolStripMenuItem mnuBaoCaoDoanhThu;
-        private System.Windows.Forms.ToolStripMenuItem mnuBaoCaoTonKho;
+        private System.Windows.Forms.ToolStripMenuItem mnuBCDoanhThu;
+        private System.Windows.Forms.ToolStripMenuItem mnuBCTonKho;
         private System.Windows.Forms.ToolStripMenuItem mnuThoat;
         private System.Windows.Forms.GroupBox grpTimKiem;
         private System.Windows.Forms.Label lblTuKhoa;

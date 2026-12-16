@@ -65,7 +65,7 @@
             this.flpPhien.Controls.Add(this.lblNguoiDung);
             this.flpPhien.Controls.Add(this.label2);
             this.flpPhien.Controls.Add(this.lnkDangXuat);
-            this.flpPhien.Location = new System.Drawing.Point(595, 6);
+            this.flpPhien.Location = new System.Drawing.Point(795, 6);
             this.flpPhien.Name = "flpPhien";
             this.flpPhien.Size = new System.Drawing.Size(193, 13);
             this.flpPhien.TabIndex = 5;
@@ -123,7 +123,7 @@
             this.mnuChinh.Name = "mnuChinh";
             this.mnuChinh.Padding = new System.Windows.Forms.Padding(4, 1, 0, 1);
             this.mnuChinh.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
-            this.mnuChinh.Size = new System.Drawing.Size(800, 24);
+            this.mnuChinh.Size = new System.Drawing.Size(1000, 24);
             this.mnuChinh.TabIndex = 4;
             this.mnuChinh.Text = "menuStrip1";
             // 
@@ -253,11 +253,11 @@
             // 
             this.lblTieuDe = new System.Windows.Forms.Label(); this.lblTuNgay = new System.Windows.Forms.Label(); this.lblDenNgay = new System.Windows.Forms.Label(); this.lblDoanhThu = new System.Windows.Forms.Label(); this.lblSoDon = new System.Windows.Forms.Label(); this.lblTienHoan = new System.Windows.Forms.Label(); this.dtpTuNgay = new System.Windows.Forms.DateTimePicker(); this.dtpDenNgay = new System.Windows.Forms.DateTimePicker(); this.btnThongKe = new System.Windows.Forms.Button(); this.btnHomNay = new System.Windows.Forms.Button(); this.dgvMatHang = new System.Windows.Forms.DataGridView();
             this.lblTieuDe.Text = "BÁO CÁO DOANH THU VÀ MẶT HÀNG BÁN CHẠY"; this.lblTieuDe.Font = new System.Drawing.Font("Microsoft Sans Serif", 15F, System.Drawing.FontStyle.Bold); this.lblTieuDe.ForeColor = System.Drawing.Color.MidnightBlue; this.lblTieuDe.AutoSize = true; this.lblTieuDe.Location = new System.Drawing.Point(20, 42);
-            this.lblTuNgay.Text = "Từ ngày"; this.lblTuNgay.Location = new System.Drawing.Point(25, 95); this.lblDenNgay.Text = "Đến ngày"; this.lblDenNgay.Location = new System.Drawing.Point(300, 95);
-            this.dtpTuNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short; this.dtpTuNgay.Location = new System.Drawing.Point(100, 92); this.dtpDenNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short; this.dtpDenNgay.Location = new System.Drawing.Point(380, 92);
-            this.btnThongKe.Text = "Thống kê"; this.btnThongKe.Location = new System.Drawing.Point(550, 89); this.btnThongKe.Size = new System.Drawing.Size(100, 30); this.btnHomNay.Text = "Hôm nay"; this.btnHomNay.Location = new System.Drawing.Point(660, 89); this.btnHomNay.Size = new System.Drawing.Size(100, 30);
-            this.lblDoanhThu.Text = "Doanh thu thực thu: 0 đ"; this.lblDoanhThu.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold); this.lblDoanhThu.ForeColor = System.Drawing.Color.DarkGreen; this.lblDoanhThu.Location = new System.Drawing.Point(25, 145); this.lblDoanhThu.Size = new System.Drawing.Size(300, 30);
-            this.lblTienHoan.Text = "Tiền hoàn trả: 0 đ"; this.lblTienHoan.Location = new System.Drawing.Point(350, 145); this.lblTienHoan.Size = new System.Drawing.Size(250, 30); this.lblSoDon.Text = "Số đơn bán xác nhận: 0"; this.lblSoDon.Location = new System.Drawing.Point(650, 145); this.lblSoDon.Size = new System.Drawing.Size(300, 30);
+            this.lblTuNgay.Text = "Từ ngày"; this.lblTuNgay.AutoSize = true; this.lblTuNgay.Location = new System.Drawing.Point(25, 96); this.lblDenNgay.Text = "Đến ngày"; this.lblDenNgay.AutoSize = true; this.lblDenNgay.Location = new System.Drawing.Point(265, 96);
+            this.dtpTuNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short; this.dtpTuNgay.Location = new System.Drawing.Point(95, 92); this.dtpTuNgay.Size = new System.Drawing.Size(145, 24); this.dtpDenNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short; this.dtpDenNgay.Location = new System.Drawing.Point(340, 92); this.dtpDenNgay.Size = new System.Drawing.Size(145, 24);
+            this.btnThongKe.Text = "Thống kê"; this.btnThongKe.Location = new System.Drawing.Point(510, 88); this.btnThongKe.Size = new System.Drawing.Size(105, 30); this.btnHomNay.Text = "Hôm nay"; this.btnHomNay.Location = new System.Drawing.Point(625, 88); this.btnHomNay.Size = new System.Drawing.Size(105, 30);
+            this.lblDoanhThu.Text = "Doanh thu thực thu: 0 đ"; this.lblDoanhThu.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold); this.lblDoanhThu.ForeColor = System.Drawing.Color.DarkGreen; this.lblDoanhThu.AutoSize = true; this.lblDoanhThu.Location = new System.Drawing.Point(25, 145);
+            this.lblTienHoan.Text = "Tiền hoàn trả: 0 đ"; this.lblTienHoan.AutoSize = true; this.lblTienHoan.Location = new System.Drawing.Point(380, 148); this.lblSoDon.Text = "Số đơn bán xác nhận: 0"; this.lblSoDon.AutoSize = true; this.lblSoDon.Location = new System.Drawing.Point(660, 148);
             this.dgvMatHang.Location = new System.Drawing.Point(25, 205); this.dgvMatHang.Size = new System.Drawing.Size(925, 380); this.dgvMatHang.ReadOnly = true; this.dgvMatHang.AllowUserToAddRows = false; this.dgvMatHang.AllowUserToDeleteRows = false; this.dgvMatHang.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill; this.dgvMatHang.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect; this.dgvMatHang.BackgroundColor = System.Drawing.Color.White;
             this.Controls.Add(this.lblTieuDe); this.Controls.Add(this.lblTuNgay); this.Controls.Add(this.lblDenNgay); this.Controls.Add(this.dtpTuNgay); this.Controls.Add(this.dtpDenNgay); this.Controls.Add(this.btnThongKe); this.Controls.Add(this.btnHomNay); this.Controls.Add(this.lblDoanhThu); this.Controls.Add(this.lblTienHoan); this.Controls.Add(this.lblSoDon); this.Controls.Add(this.dgvMatHang);
             // frmBaoCaoDoanhThu

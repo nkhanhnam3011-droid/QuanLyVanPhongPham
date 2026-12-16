@@ -65,7 +65,7 @@
             this.flpPhien.Controls.Add(this.lblNguoiDung);
             this.flpPhien.Controls.Add(this.label2);
             this.flpPhien.Controls.Add(this.lnkDangXuat);
-            this.flpPhien.Location = new System.Drawing.Point(595, 6);
+            this.flpPhien.Location = new System.Drawing.Point(795, 6);
             this.flpPhien.Name = "flpPhien";
             this.flpPhien.Size = new System.Drawing.Size(193, 13);
             this.flpPhien.TabIndex = 5;
@@ -123,7 +123,7 @@
             this.mnuChinh.Name = "mnuChinh";
             this.mnuChinh.Padding = new System.Windows.Forms.Padding(4, 1, 0, 1);
             this.mnuChinh.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
-            this.mnuChinh.Size = new System.Drawing.Size(800, 24);
+            this.mnuChinh.Size = new System.Drawing.Size(1000, 24);
             this.mnuChinh.TabIndex = 4;
             this.mnuChinh.Text = "menuStrip1";
             // 
@@ -253,11 +253,11 @@
             // 
             this.lblTieuDe = new System.Windows.Forms.Label(); this.lblTuNgay = new System.Windows.Forms.Label(); this.lblDenNgay = new System.Windows.Forms.Label(); this.lblDonBan = new System.Windows.Forms.Label(); this.lblHangTon = new System.Windows.Forms.Label(); this.dtpTuNgay = new System.Windows.Forms.DateTimePicker(); this.dtpDenNgay = new System.Windows.Forms.DateTimePicker(); this.btnThongKe = new System.Windows.Forms.Button(); this.btnLamMoi = new System.Windows.Forms.Button(); this.dgvTrangThaiDon = new System.Windows.Forms.DataGridView(); this.dgvTonThap = new System.Windows.Forms.DataGridView();
             this.lblTieuDe.Text = "BÁO CÁO TRẠNG THÁI ĐƠN VÀ HÀNG TỒN"; this.lblTieuDe.Font = new System.Drawing.Font("Microsoft Sans Serif", 15F, System.Drawing.FontStyle.Bold); this.lblTieuDe.ForeColor = System.Drawing.Color.MidnightBlue; this.lblTieuDe.AutoSize = true; this.lblTieuDe.Location = new System.Drawing.Point(20, 42);
-            this.lblTuNgay.Text = "Từ ngày"; this.lblTuNgay.Location = new System.Drawing.Point(25, 90); this.lblDenNgay.Text = "Đến ngày"; this.lblDenNgay.Location = new System.Drawing.Point(300, 90); this.dtpTuNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short; this.dtpTuNgay.Location = new System.Drawing.Point(100, 87); this.dtpDenNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short; this.dtpDenNgay.Location = new System.Drawing.Point(380, 87);
-            this.btnThongKe.Text = "Thống kê"; this.btnThongKe.Location = new System.Drawing.Point(550, 84); this.btnThongKe.Size = new System.Drawing.Size(100, 30); this.btnLamMoi.Text = "Làm mới"; this.btnLamMoi.Location = new System.Drawing.Point(660, 84); this.btnLamMoi.Size = new System.Drawing.Size(100, 30);
-            this.lblDonBan.Text = "THỐNG KÊ ĐƠN BÁN THEO TRẠNG THÁI"; this.lblDonBan.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold); this.lblDonBan.Location = new System.Drawing.Point(25, 135); this.lblDonBan.Size = new System.Drawing.Size(450, 25);
+            this.lblTuNgay.Text = "Từ ngày"; this.lblTuNgay.AutoSize = true; this.lblTuNgay.Location = new System.Drawing.Point(25, 91); this.lblDenNgay.Text = "Đến ngày"; this.lblDenNgay.AutoSize = true; this.lblDenNgay.Location = new System.Drawing.Point(265, 91); this.dtpTuNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short; this.dtpTuNgay.Location = new System.Drawing.Point(95, 87); this.dtpTuNgay.Size = new System.Drawing.Size(145, 24); this.dtpDenNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short; this.dtpDenNgay.Location = new System.Drawing.Point(340, 87); this.dtpDenNgay.Size = new System.Drawing.Size(145, 24);
+            this.btnThongKe.Text = "Thống kê"; this.btnThongKe.Location = new System.Drawing.Point(510, 83); this.btnThongKe.Size = new System.Drawing.Size(105, 30); this.btnLamMoi.Text = "Làm mới"; this.btnLamMoi.Location = new System.Drawing.Point(625, 83); this.btnLamMoi.Size = new System.Drawing.Size(105, 30);
+            this.lblDonBan.Text = "THỐNG KÊ ĐƠN BÁN THEO TRẠNG THÁI"; this.lblDonBan.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold); this.lblDonBan.AutoSize = true; this.lblDonBan.Location = new System.Drawing.Point(25, 135);
             this.dgvTrangThaiDon.Location = new System.Drawing.Point(25, 165); this.dgvTrangThaiDon.Size = new System.Drawing.Size(925, 160); this.dgvTrangThaiDon.ReadOnly = true; this.dgvTrangThaiDon.AllowUserToAddRows = false; this.dgvTrangThaiDon.AllowUserToDeleteRows = false; this.dgvTrangThaiDon.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill; this.dgvTrangThaiDon.BackgroundColor = System.Drawing.Color.White;
-            this.lblHangTon.Text = "DANH SÁCH HÀNG TỒN THẤP"; this.lblHangTon.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold); this.lblHangTon.Location = new System.Drawing.Point(25, 345); this.lblHangTon.Size = new System.Drawing.Size(450, 25);
+            this.lblHangTon.Text = "DANH SÁCH HÀNG TỒN THẤP"; this.lblHangTon.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold); this.lblHangTon.AutoSize = true; this.lblHangTon.Location = new System.Drawing.Point(25, 345);
             this.dgvTonThap.Location = new System.Drawing.Point(25, 375); this.dgvTonThap.Size = new System.Drawing.Size(925, 210); this.dgvTonThap.ReadOnly = true; this.dgvTonThap.AllowUserToAddRows = false; this.dgvTonThap.AllowUserToDeleteRows = false; this.dgvTonThap.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill; this.dgvTonThap.BackgroundColor = System.Drawing.Color.White;
             this.Controls.Add(this.lblTieuDe); this.Controls.Add(this.lblTuNgay); this.Controls.Add(this.lblDenNgay); this.Controls.Add(this.dtpTuNgay); this.Controls.Add(this.dtpDenNgay); this.Controls.Add(this.btnThongKe); this.Controls.Add(this.btnLamMoi); this.Controls.Add(this.lblDonBan); this.Controls.Add(this.dgvTrangThaiDon); this.Controls.Add(this.lblHangTon); this.Controls.Add(this.dgvTonThap);
             // frmBaoCaoTonKho

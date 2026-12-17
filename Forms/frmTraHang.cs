@@ -30,14 +30,15 @@ namespace QuanLyVanPhongPham.Forms
         {
             try
             {
-                FunctionsDTung.KhoiTaoPhienMacDinh();
-                lblNguoiDung.Text = FunctionsDTung.TenDangNhapHienTai;
-                lnkDangXuat.Click += lnkDangXuat_Click;
+                FunctionsDTung.DongBoPhienDangNhap();
                 if (!FunctionsDTung.YeuCauQuyen("mở Quản lý Phiếu trả hàng", "ADMIN", "KHO", "BANHANG", "KETOAN"))
                 {
                     Close();
                     return;
                 }
+
+                lblNguoiDung.Text = FunctionsDTung.TenDangNhapHienTai;
+                lnkDangXuat.Click += lnkDangXuat_Click;
 
                 PhanQuyenMenu();
                 cboLocTrangThai.Items.AddRange(new object[] { "-- Tất cả --", "Nháp", "Đã xác nhận", "Đã hủy" });

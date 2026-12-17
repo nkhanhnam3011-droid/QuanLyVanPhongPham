@@ -9,14 +9,13 @@ namespace QuanLyVanPhongPham.Class
     // Lớp hàm dùng riêng cho phần Phiếu nhập kho và Phiếu trả hàng (Đ Tùng)
     public static class FunctionsDTung
     {
-        // 1. Phiên đăng nhập tạm & phân quyền (chờ ghép form Đăng nhập của nhóm)
-        // Đổi TenDangNhapHienTai sang "admin", "kho", "banhang", "ketoan" để test quyền
+        // 1. Lưu phiên đăng nhập & phân quyền (nhận từ frmDangNhap qua FunctionsLy)
         public static int MaTaiKhoanHienTai { get; private set; }
-        public static string TenDangNhapHienTai { get; private set; } = "admin";
+        public static string TenDangNhapHienTai { get; private set; } = "";
         public static string HoTenHienTai { get; private set; } = "";
-        public static string MaVaiTroHienTai { get; private set; } = "ADMIN";
+        public static string MaVaiTroHienTai { get; private set; } = "";
 
-        public static void KhoiTaoPhienMacDinh()
+        public static void DongBoPhienDangNhap()
         {
             if (FunctionsLy.MaTaiKhoan > 0)
             {
@@ -25,44 +24,20 @@ namespace QuanLyVanPhongPham.Class
                     FunctionsLy.TenDangNhap,
                     FunctionsLy.HoTen,
                     FunctionsLy.MaVaiTro);
-                return;
-            }
-
-            if (MaTaiKhoanHienTai > 0)
-                return;
-
-            string sql = "SELECT TOP 1 MaTaiKhoan, TenDangNhap, HoTen, MaVaiTro " +
-                         "FROM TaiKhoan WHERE TenDangNhap = @TenDN AND TrangThai = 1";
-            DataTable dt = Functions.GetDataToTable(sql, new SqlParameter("@TenDN", TenDangNhapHienTai));
-            if (dt.Rows.Count == 0)
-            {
-                sql = "SELECT TOP 1 MaTaiKhoan, TenDangNhap, HoTen, MaVaiTro " +
-                      "FROM TaiKhoan WHERE MaVaiTro = 'ADMIN' AND TrangThai = 1 ORDER BY MaTaiKhoan";
-                dt = Functions.GetDataToTable(sql);
-            }
-
-            if (dt.Rows.Count > 0)
-            {
-                DataRow r = dt.Rows[0];
-                SetPhienDangNhap(
-                    Convert.ToInt32(r["MaTaiKhoan"]),
-                    Convert.ToString(r["TenDangNhap"]),
-                    Convert.ToString(r["HoTen"]),
-                    Convert.ToString(r["MaVaiTro"]));
             }
         }
 
         public static void SetPhienDangNhap(int maTaiKhoan, string tenDangNhap, string hoTen, string maVaiTro)
         {
             MaTaiKhoanHienTai = maTaiKhoan;
-            TenDangNhapHienTai = tenDangNhap;
-            HoTenHienTai = hoTen;
-            MaVaiTroHienTai = maVaiTro;
+            TenDangNhapHienTai = tenDangNhap ?? "";
+            HoTenHienTai = hoTen ?? "";
+            MaVaiTroHienTai = maVaiTro ?? "";
         }
 
         public static bool CoQuyen(params string[] danhSachVaiTro)
         {
-            if (danhSachVaiTro == null || string.IsNullOrWhiteSpace(MaVaiTroHienTai))
+            if (MaTaiKhoanHienTai <= 0 || danhSachVaiTro == null || string.IsNullOrWhiteSpace(MaVaiTroHienTai))
                 return false;
 
             foreach (string vaiTro in danhSachVaiTro)

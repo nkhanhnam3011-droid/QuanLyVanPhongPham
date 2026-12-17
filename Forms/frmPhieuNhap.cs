@@ -29,14 +29,15 @@ namespace QuanLyVanPhongPham.Forms
         {
             try
             {
-                FunctionsDTung.KhoiTaoPhienMacDinh();
-                lblNguoiDung.Text = FunctionsDTung.TenDangNhapHienTai;
-                lnkDangXuat.Click += lnkDangXuat_Click;
+                FunctionsDTung.DongBoPhienDangNhap();
                 if (!FunctionsDTung.YeuCauQuyen("mở Quản lý Phiếu nhập kho", "ADMIN", "KHO", "KETOAN"))
                 {
                     Close();
                     return;
                 }
+
+                lblNguoiDung.Text = FunctionsDTung.TenDangNhapHienTai;
+                lnkDangXuat.Click += lnkDangXuat_Click;
 
                 PhanQuyenMenu();
 

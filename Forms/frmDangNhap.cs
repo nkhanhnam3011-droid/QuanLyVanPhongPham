@@ -128,6 +128,8 @@ namespace QuanLyVanPhongPham.Forms
 
             // Xóa phiên đăng nhập
             Class.FunctionsLy.DangXuat();
+            if (this.IsDisposed || this.Disposing)
+                return;
 
             // Xóa thông tin đã nhập
             txtTenDN.Clear();

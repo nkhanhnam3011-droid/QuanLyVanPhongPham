@@ -140,14 +140,12 @@
             this.mnuTrangChu.Name = "mnuTrangChu";
             this.mnuTrangChu.Size = new System.Drawing.Size(253, 34);
             this.mnuTrangChu.Text = "Trang chủ";
-            this.mnuTrangChu.Click += new System.EventHandler(this.mnuTrangChu_Click);
             // 
             // mnuTaiKhoan
             // 
             this.mnuTaiKhoan.Name = "mnuTaiKhoan";
             this.mnuTaiKhoan.Size = new System.Drawing.Size(253, 34);
             this.mnuTaiKhoan.Text = "Quản lý tài khoản";
-            this.mnuTaiKhoan.Click += new System.EventHandler(this.mnuTaiKhoan_Click);
             // 
             // toolStripSeparator1
             // 
@@ -175,21 +173,18 @@
             this.mnuSanPham.Name = "mnuSanPham";
             this.mnuSanPham.Size = new System.Drawing.Size(252, 34);
             this.mnuSanPham.Text = "Văn phòng phẩm";
-            this.mnuSanPham.Click += new System.EventHandler(this.mnuSanPham_Click);
             // 
             // mnuKhachHang
             // 
             this.mnuKhachHang.Name = "mnuKhachHang";
             this.mnuKhachHang.Size = new System.Drawing.Size(252, 34);
             this.mnuKhachHang.Text = "Khách hàng";
-            this.mnuKhachHang.Click += new System.EventHandler(this.mnuKhachHang_Click);
             // 
             // mnuNhaCungCap
             // 
             this.mnuNhaCungCap.Name = "mnuNhaCungCap";
             this.mnuNhaCungCap.Size = new System.Drawing.Size(252, 34);
             this.mnuNhaCungCap.Text = "Nhà cung cấp";
-            this.mnuNhaCungCap.Click += new System.EventHandler(this.mnuNhaCungCap_Click);
             // 
             // mnuNghiepVu
             // 
@@ -207,14 +202,12 @@
             this.mnuBaoGia.Name = "mnuBaoGia";
             this.mnuBaoGia.Size = new System.Drawing.Size(272, 34);
             this.mnuBaoGia.Text = "Báo giá và đặt hàng";
-            this.mnuBaoGia.Click += new System.EventHandler(this.mnuBaoGia_Click);
             // 
             // mnuDonBan
             // 
             this.mnuDonBan.Name = "mnuDonBan";
             this.mnuDonBan.Size = new System.Drawing.Size(272, 34);
             this.mnuDonBan.Text = "Đơn bán";
-            this.mnuDonBan.Click += new System.EventHandler(this.mnuDonBan_Click);
             // 
             // mnuPhieuNhap
             // 
@@ -227,7 +220,6 @@
             this.mnuTraHang.Name = "mnuTraHang";
             this.mnuTraHang.Size = new System.Drawing.Size(272, 34);
             this.mnuTraHang.Text = "Phiếu trả hàng";
-            this.mnuTraHang.Click += new System.EventHandler(this.mnuTraHang_Click);
             // 
             // mnuBaoCao
             // 
@@ -243,21 +235,18 @@
             this.mnuBCDoanhThu.Name = "mnuBCDoanhThu";
             this.mnuBCDoanhThu.Size = new System.Drawing.Size(378, 34);
             this.mnuBCDoanhThu.Text = "Doanh thu và mặt hàng bán chạy";
-            this.mnuBCDoanhThu.Click += new System.EventHandler(this.mnuBCDoanhThu_Click);
             // 
             // mnuBCTonKho
             // 
             this.mnuBCTonKho.Name = "mnuBCTonKho";
             this.mnuBCTonKho.Size = new System.Drawing.Size(378, 34);
             this.mnuBCTonKho.Text = "Trạng thái đơn và hàng tồn";
-            this.mnuBCTonKho.Click += new System.EventHandler(this.mnuBCTonKho_Click);
             // 
             // mnuThoat
             // 
             this.mnuThoat.Name = "mnuThoat";
             this.mnuThoat.Size = new System.Drawing.Size(73, 29);
             this.mnuThoat.Text = "Thoát";
-            this.mnuThoat.Click += new System.EventHandler(this.mnuThoat_Click);
             // 
             // flpPhien
             // 

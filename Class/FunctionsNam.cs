@@ -7,7 +7,7 @@ namespace QuanLyVanPhongPham.Class
 {
     public static class FunctionsNam
     {
-        // 1. Lưu phiên đăng nhập & phân quyền (nhận từ frmDangNhap qua FunctionsLy)
+        // 1. Lưu phiên đăng nhập & phân quyền
         public static int MaTaiKhoanHienTai { get; private set; }
         public static string TenDangNhapHienTai { get; private set; } = "";
         public static string HoTenHienTai { get; private set; } = "";

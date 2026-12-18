@@ -6,33 +6,21 @@ using System.Windows.Forms;
 
 namespace QuanLyVanPhongPham.Class
 {
-    // Lớp hàm dùng riêng cho phần Phiếu nhập kho và Phiếu trả hàng (Đ Tùng)
+    // Hàm dùng chung cho Phiếu nhập kho và Phiếu trả hàng
     public static class FunctionsDTung
     {
-        // 1. Lưu phiên đăng nhập & phân quyền (nhận từ frmDangNhap qua FunctionsLy)
+        // Phiên đăng nhập và phân quyền
         public static int MaTaiKhoanHienTai { get; private set; }
         public static string TenDangNhapHienTai { get; private set; } = "";
         public static string HoTenHienTai { get; private set; } = "";
         public static string MaVaiTroHienTai { get; private set; } = "";
 
-        public static void DongBoPhienDangNhap()
-        {
-            if (FunctionsLy.MaTaiKhoan > 0)
-            {
-                SetPhienDangNhap(
-                    FunctionsLy.MaTaiKhoan,
-                    FunctionsLy.TenDangNhap,
-                    FunctionsLy.HoTen,
-                    FunctionsLy.MaVaiTro);
-            }
-        }
-
         public static void SetPhienDangNhap(int maTaiKhoan, string tenDangNhap, string hoTen, string maVaiTro)
         {
             MaTaiKhoanHienTai = maTaiKhoan;
-            TenDangNhapHienTai = tenDangNhap ?? "";
-            HoTenHienTai = hoTen ?? "";
-            MaVaiTroHienTai = maVaiTro ?? "";
+            TenDangNhapHienTai = tenDangNhap;
+            HoTenHienTai = hoTen;
+            MaVaiTroHienTai = maVaiTro;
         }
 
         public static bool CoQuyen(params string[] danhSachVaiTro)
@@ -43,7 +31,7 @@ namespace QuanLyVanPhongPham.Class
             foreach (string vaiTro in danhSachVaiTro)
             {
                 if (!string.IsNullOrWhiteSpace(vaiTro) &&
-                    string.Equals(MaVaiTroHienTai.Trim(), vaiTro.Trim(), StringComparison.OrdinalIgnoreCase))
+                    MaVaiTroHienTai.Trim().ToUpper() == vaiTro.Trim().ToUpper())
                     return true;
             }
             return false;
@@ -59,13 +47,9 @@ namespace QuanLyVanPhongPham.Class
             return false;
         }
 
-        // 2. Hàm tiện ích chung (sinh mã nối tiếp, nhập số, tiền, lý do hủy)
+        // Các hàm tiện ích
         public static string TaoMaChungTu(string tenBang, string tenCotMa, string tienTo)
         {
-            if ((tenBang != "PhieuNhap" || tenCotMa != "MaPhieuNhap") &&
-                (tenBang != "PhieuTra" || tenCotMa != "MaPhieuTra"))
-                throw new ArgumentException("Bảng hoặc cột sinh mã không hợp lệ.");
-
             string sql = "SELECT " + tenCotMa + " FROM " + tenBang + " WHERE " + tenCotMa + " LIKE @TienTo";
             DataTable dt = Functions.GetDataToTable(sql, new SqlParameter("@TienTo", tienTo + "%"));
 
@@ -74,7 +58,7 @@ namespace QuanLyVanPhongPham.Class
             {
                 string ma = Convert.ToString(row[tenCotMa]);
                 int so;
-                if (ma.StartsWith(tienTo, StringComparison.OrdinalIgnoreCase) &&
+                if (ma.ToUpper().StartsWith(tienTo.ToUpper()) &&
                     int.TryParse(ma.Substring(tienTo.Length), out so) && so > maxSo)
                 {
                     maxSo = so;
@@ -107,7 +91,7 @@ namespace QuanLyVanPhongPham.Class
                 frm.Font = new Font("Segoe UI", 9.75F);
 
                 Label lbl = new Label { Text = noiDung, Location = new Point(14, 12), Size = new Size(412, 36) };
-                TextBox txt = new TextBox { Location = new Point(14, 52), Size = new Size(412, 25), MaxLength = 250, Text = giaTriMacDinh ?? "" };
+                TextBox txt = new TextBox { Location = new Point(14, 52), Size = new Size(412, 25), MaxLength = 250, Text = giaTriMacDinh };
                 Button btnOK = new Button { Text = "Xác nhận", Location = new Point(242, 98), Size = new Size(88, 30) };
                 Button btnCancel = new Button { Text = "Hủy bỏ", Location = new Point(338, 98), Size = new Size(88, 30), DialogResult = DialogResult.Cancel };
 
@@ -130,7 +114,7 @@ namespace QuanLyVanPhongPham.Class
             }
         }
 
-        // 3. Nghiệp vụ Phiếu nhập kho (dùng SqlTransaction đảm bảo đồng bộ)
+        // Xử lý Phiếu nhập kho
         private static int RunSqlTran(string sql, SqlTransaction tran, params SqlParameter[] thamSo)
         {
             using (SqlCommand cmd = new SqlCommand(sql, Functions.Conn, tran))
@@ -248,7 +232,7 @@ namespace QuanLyVanPhongPham.Class
                 throw new Exception("Chỉ được hủy phiếu nhập đang ở trạng thái Nháp!");
         }
 
-        // 4. Nghiệp vụ Phiếu trả hàng (dùng SqlTransaction và UPDLOCK chống trả vượt)
+        // Xử lý Phiếu trả hàng
 
         public static decimal TinhTienHoan(int soLuongTra, int conDuocTra, decimal donGiaHoan, decimal thanhTienGoc, decimal daHoanTruocDo)
         {
@@ -365,7 +349,7 @@ namespace QuanLyVanPhongPham.Class
                     decimal donGiaHoan = Convert.ToDecimal(row["DonGiaHoan"]);
                     decimal tienHoanCu = Convert.ToDecimal(row["TienHoan"]);
 
-                    // Khóa dòng ChiTietBan và loại trừ chính @MaPT vì bước trên đã đổi sang Đã xác nhận
+                    // Khóa dòng chi tiết bán và tính số lượng đã trả của các phiếu khác
                     DataTable dtKiemTra = new DataTable();
                     string sqlLock =
                         "SELECT ctb.SoLuong AS DaBan, ctb.ThanhTien AS ThanhTienGoc, " +

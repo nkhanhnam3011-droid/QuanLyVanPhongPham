@@ -1,10 +1,8 @@
-﻿using QLVanPhongPham;
-using QuanLyVanPhongPham.Class;
+﻿using QuanLyVanPhongPham.Class;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Globalization;
 using System.Windows.Forms;
 
 namespace QuanLyVanPhongPham.Forms
@@ -30,7 +28,11 @@ namespace QuanLyVanPhongPham.Forms
         {
             try
             {
-                FunctionsDTung.DongBoPhienDangNhap();
+                FunctionsDTung.SetPhienDangNhap(
+                    FunctionsLy.MaTaiKhoan,
+                    FunctionsLy.TenDangNhap,
+                    FunctionsLy.HoTen,
+                    FunctionsLy.MaVaiTro);
                 if (!FunctionsDTung.YeuCauQuyen("mở Quản lý Phiếu trả hàng", "ADMIN", "KHO", "BANHANG", "KETOAN"))
                 {
                     Close();
@@ -59,7 +61,7 @@ namespace QuanLyVanPhongPham.Forms
             }
         }
 
-        // 1. Nạp dữ liệu lên ComboBox và DataGridView
+        // Nạp dữ liệu lên ComboBox và DataGridView
 
         private void Load_ComboDonBan()
         {
@@ -73,6 +75,8 @@ namespace QuanLyVanPhongPham.Forms
 
         private void Load_DonBanGoc(string maDonBan)
         {
+            if (maDonBan == null)
+                maDonBan = "";
             string sql =
                 "SELECT ctb.MaChiTietBan, ctb.MaHang, h.TenHang, ctb.SoLuong AS DaBan, " +
                 "       ISNULL(SUM(CASE WHEN pt.TrangThai = N'Đã xác nhận' THEN ctt.SoLuongTra ELSE 0 END), 0) AS DaTra, " +
@@ -89,7 +93,7 @@ namespace QuanLyVanPhongPham.Forms
                 "GROUP BY ctb.MaChiTietBan, ctb.MaHang, h.TenHang, ctb.SoLuong, ctb.DonGiaBan, ctb.TyLeChietKhau, ctb.ThanhTien " +
                 "ORDER BY ctb.MaHang";
 
-            tblDonBanGoc = Functions.GetDataToTable(sql, new SqlParameter("@MaDB", maDonBan ?? ""));
+            tblDonBanGoc = Functions.GetDataToTable(sql, new SqlParameter("@MaDB", maDonBan));
             dgvDonBanGoc.DataSource = tblDonBanGoc;
 
             dgvDonBanGoc.Columns["MaChiTietBan"].Visible = false;
@@ -181,13 +185,15 @@ namespace QuanLyVanPhongPham.Forms
 
         private void Load_ChiTiet(string maPT)
         {
+            if (maPT == null)
+                maPT = "";
             string sql = "SELECT ctt.MaChiTietBan, ctb.MaHang, h.TenHang, ctt.SoLuongTra, ctt.DonGiaHoan, ctt.TienHoan " +
                          "FROM ChiTietTra ctt " +
                          "INNER JOIN ChiTietBan ctb ON ctt.MaChiTietBan = ctb.MaChiTietBan " +
                          "INNER JOIN HangHoa h ON ctb.MaHang = h.MaHang " +
                          "WHERE ctt.MaPhieuTra = @MaPT ORDER BY ctb.MaHang";
 
-            tblChiTiet = Functions.GetDataToTable(sql, new SqlParameter("@MaPT", maPT ?? ""));
+            tblChiTiet = Functions.GetDataToTable(sql, new SqlParameter("@MaPT", maPT));
             dgvChiTietTra.DataSource = tblChiTiet;
 
             dgvChiTietTra.Columns["MaChiTietBan"].Visible = false;
@@ -247,7 +253,7 @@ namespace QuanLyVanPhongPham.Forms
             CapNhatNut();
         }
 
-        // 2. Hàm phụ trợ trạng thái, tính tiền và kiểm tra thay đổi
+        // Xử lý trạng thái nút và tính tiền hoàn
 
         private bool DuocLapSua()
         {
@@ -309,7 +315,7 @@ namespace QuanLyVanPhongPham.Forms
             bool coDonBan = cboDonBan.SelectedIndex != -1 && cboDonBan.SelectedValue != null;
             bool daLuuNhap = !laPhieuMoi && !daThayDoi && trangThaiHienTai == "Nháp" && maPhieuDangChon != "";
 
-            // Ẩn phần 1 (Tìm kiếm & Danh sách) khi lập mới để giao diện gọn hơn
+            // Ẩn khung danh sách khi đang lập phiếu mới để màn hình gọn hơn
             grpDanhSach.Visible = !laPhieuMoi;
             grpThongTinChung.Top = laPhieuMoi ? 58 : 220;
             grpChiTiet.Top = laPhieuMoi ? 200 : 362;
@@ -339,7 +345,7 @@ namespace QuanLyVanPhongPham.Forms
                 "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
         }
 
-        // 3. Tìm kiếm, lọc và chọn phiếu trên danh sách
+        // Tìm kiếm và lọc danh sách phiếu trả
 
         private void chkLocNgay_CheckedChanged(object sender, EventArgs e)
         {
@@ -413,7 +419,7 @@ namespace QuanLyVanPhongPham.Forms
             }
         }
 
-        // 4. Nhập thông tin chung và chi tiết hàng trả
+        // Nhập thông tin chung và chi tiết hàng trả
 
         private void cboDonBan_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -483,7 +489,7 @@ namespace QuanLyVanPhongPham.Forms
             }
 
             int soLuongTra;
-            if (!int.TryParse(txtSoLuongTra.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out soLuongTra) || soLuongTra <= 0)
+            if (!int.TryParse(txtSoLuongTra.Text.Trim(), out soLuongTra) || soLuongTra <= 0)
             {
                 MessageBox.Show("Số lượng trả phải là số nguyên dương lớn hơn 0!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtSoLuongTra.Focus();
@@ -568,7 +574,7 @@ namespace QuanLyVanPhongPham.Forms
             CapNhatNut();
         }
 
-        // 5. Các nút nghiệp vụ (Lập mới, Lưu, Bỏ qua, Xác nhận, Hủy, Đóng)
+        // Các nút thao tác nghiệp vụ
 
         private void btnLapMoi_Click(object sender, EventArgs e)
         {
@@ -765,7 +771,7 @@ namespace QuanLyVanPhongPham.Forms
                 e.Cancel = true;
         }
 
-        // 6. Điều hướng thanh menu
+        // Phân quyền thanh menu và đăng xuất
 
         private void PhanQuyenMenu()
         {
@@ -775,26 +781,6 @@ namespace QuanLyVanPhongPham.Forms
             mnuBaoGia.Visible = FunctionsDTung.CoQuyen("ADMIN", "BANHANG", "KETOAN");
             mnuPhieuNhap.Visible = FunctionsDTung.CoQuyen("ADMIN", "KHO", "KETOAN");
             mnuBCDoanhThu.Visible = FunctionsDTung.CoQuyen("ADMIN", "KETOAN");
-        }
-
-        private void MoForm(Form frm)
-        {
-            // Nếu mở từ Trang chủ thì để frmTrangChu điều phối chuyển màn hình, tránh mở 2 lần
-            if (this.Owner is frmTrangChu)
-            {
-                frm.Dispose();
-                return;
-            }
-
-            if (!KiemTraChuaLuu("chuyển màn hình"))
-            {
-                frm.Dispose();
-                return;
-            }
-            using (frm)
-            {
-                frm.ShowDialog(this);
-            }
         }
 
         private void lnkDangXuat_Click(object sender, EventArgs e)
@@ -809,31 +795,6 @@ namespace QuanLyVanPhongPham.Forms
             {
                 FunctionsLy.DangXuat();
                 Close();
-            }
-        }
-
-        private void mnuTrangChu_Click(object sender, EventArgs e) { Close(); }
-        private void mnuTaiKhoan_Click(object sender, EventArgs e) { MoForm(new frmQuanLyTaiKhoan()); }
-        private void mnuSanPham_Click(object sender, EventArgs e) { MoForm(new frmSanPham()); }
-        private void mnuKhachHang_Click(object sender, EventArgs e) { MoForm(new frmKhachHang()); }
-        private void mnuNhaCungCap_Click(object sender, EventArgs e) { MoForm(new frmNhaCungCap()); }
-        private void mnuBaoGia_Click(object sender, EventArgs e) { MoForm(new frmBaoGia()); }
-        private void mnuDonBan_Click(object sender, EventArgs e) { MoForm(new frmDonBan()); }
-        private void mnuPhieuNhap_Click(object sender, EventArgs e) { MoForm(new frmPhieuNhap()); }
-        private void mnuBCDoanhThu_Click(object sender, EventArgs e) { MoForm(new frmBaoCaoDoanhThu()); }
-        private void mnuBCTonKho_Click(object sender, EventArgs e) { MoForm(new frmBaoCaoTonKho()); }
-
-        private void mnuThoat_Click(object sender, EventArgs e)
-        {
-            if (this.Owner is frmTrangChu)
-                return;
-
-            if (!KiemTraChuaLuu("thoát phần mềm"))
-                return;
-            if (MessageBox.Show("Bạn có muốn thoát phần mềm?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-                daThayDoi = false;
-                Application.Exit();
             }
         }
     }

@@ -1,12 +1,13 @@
-﻿using QuanLyVanPhongPham.Class;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using QuanLyVanPhongPham.Class;
+using QuanLyVanPhongPham.Forms;
 
-namespace QLVanPhongPham
+namespace QuanLyVanPhongPham
 {
     /// <summary>
     /// Form quản lý đơn vị tính (bảng DonViTinh).
@@ -33,12 +34,178 @@ namespace QLVanPhongPham
         }
 
         // ==================================================================
+        // MENU ĐIỀU HƯỚNG (giống các form khác: Hệ thống, Danh mục, Nghiệp vụ, Báo cáo, Thoát)
+        // ==================================================================
+
+        /// <summary>Ẩn mục menu mà vai trò hiện tại không được mở (theo ma trận phân quyền mục 2.1.2).</summary>
+        private void PhanQuyenMenu()
+        {
+            mnuTaiKhoan.Visible = FunctionsQTung.CoQuyen("ADMIN");
+            mnuKhachHang.Visible = FunctionsQTung.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuNhaCungCap.Visible = FunctionsQTung.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBaoGia.Visible = FunctionsQTung.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuPhieuNhap.Visible = FunctionsQTung.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBCDoanhThu.Visible = FunctionsQTung.CoQuyen("ADMIN", "KETOAN");
+            // frmSanPham, frmDonBan, frmTraHang, frmBaoCaoTonKho: cả 4 vai trò đều được mở
+        }
+
+        /// <summary>
+        /// Mở form khác theo tên lớp. Dùng Type.GetType nên code vẫn biên dịch được kể cả khi tên form
+        /// của thành viên khác thay đổi; nếu chưa có form đó sẽ báo thông báo thay vì lỗi biên dịch.
+        /// </summary>
+        private void MoForm(params string[] tenCacForm)
+        {
+            if (this.Owner is frmTrangChu)
+                return;
+
+            if (cheDo != CheDoNhap.Xem)
+            {
+                CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi chuyển sang form khác!");
+                return;
+            }
+
+            Type loai = null;
+            foreach (string ten in tenCacForm)
+            {
+                loai = Type.GetType("QuanLyVanPhongPham.Forms." + ten) ?? Type.GetType("QuanLyVanPhongPham." + ten);
+                if (loai != null) break;
+            }
+            if (loai == null)
+            {
+                MessageBox.Show("Chưa có form " + tenCacForm[0] + " trong dự án.", "Thông báo",
+                                MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            Form f;
+            try
+            {
+                f = (Form)Activator.CreateInstance(loai);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không mở được " + loai.Name + ":\n" + ex.Message, "Lỗi",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            this.Hide();
+            try { f.ShowDialog(); }
+            finally { f.Dispose(); this.Show(); }
+        }
+
+        private void mnuQuanLyTaiKhoan_Click(object sender, EventArgs e) { MoForm("frmQuanLyTaiKhoan", "frmTaiKhoan"); }
+        private void mnuKhachHang_Click(object sender, EventArgs e) { MoForm("frmKhachHang"); }
+        private void mnuNhaCungCap_Click(object sender, EventArgs e) { MoForm("frmNhaCungCap"); }
+        private void mnuBaoGia_Click(object sender, EventArgs e) { MoForm("frmBaoGia"); }
+        private void mnuDonBan_Click(object sender, EventArgs e) { MoForm("frmDonBan"); }
+        private void mnuPhieuNhap_Click(object sender, EventArgs e) { MoForm("frmPhieuNhap"); }
+        private void mnuTraHang_Click(object sender, EventArgs e) { MoForm("frmTraHang"); }
+        private void mnuBaoCaoDoanhThu_Click(object sender, EventArgs e) { MoForm("frmBaoCaoDoanhThu"); }
+        private void mnuBaoCaoTonKho_Click(object sender, EventArgs e) { MoForm("frmBaoCaoTonKho"); }
+        private void mnuSanPham_Click(object sender, EventArgs e) { this.Close(); }   // quay về frmSanPham
+
+        private void mnuTrangChu_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+                return;
+            if (cheDo != CheDoNhap.Xem)
+            {
+                CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi về Trang chủ!");
+                return;
+            }
+            Form chuSoHuu = this.Owner;
+            this.Close();
+            if (chuSoHuu is frmSanPham)
+                chuSoHuu.Close();
+        }
+
+        private void lnkDangXuat_Click(object sender, EventArgs e)
+        {
+            if (cheDo != CheDoNhap.Xem)
+            {
+                CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi đăng xuất!");
+                return;
+            }
+            if (this.Owner is frmTrangChu)
+            {
+                mnuDangXuat.PerformClick();
+                return;
+            }
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo",
+                                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                this.Close();
+            }
+        }
+
+        private void mnuDangXuat_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+                return;
+            if (cheDo != CheDoNhap.Xem)
+            {
+                CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi đăng xuất!");
+                return;
+            }
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo",
+                                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                this.Close();
+            }
+        }
+
+        private void mnuThoat_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+                return;
+            if (cheDo != CheDoNhap.Xem)
+            {
+                CanhBao("Vui lòng Lưu hoặc Bỏ qua thao tác đang nhập trước khi thoát!");
+                return;
+            }
+            if (MessageBox.Show("Bạn có chắc chắn muốn thoát chương trình không?", "Xác nhận thoát",
+                                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                Application.Exit();
+        }
+
+        // ==================================================================
         // 1. KHỞI TẠO
         // ==================================================================
         private void frmDonViTinh_Load(object sender, EventArgs e)
         {
+            // Lỗi trong sự kiện Load (sai chuỗi kết nối, thiếu bảng, thiếu cột...) rất dễ bị nuốt khiến form trống,
+            // nên bắt lại và hiện nguyên nhân thật.
+            try
+            {
+                if (!FunctionsQTung.YeuCauQuyen("mở Quản lý đơn vị tính", "ADMIN", "KHO", "BANHANG", "KETOAN"))
+                {
+                    Close();
+                    return;
+                }
+
+                lblNguoiDung.Text = FunctionsQTung.TenDangNhapHienTai;
+                flpPhien.Left = this.ClientSize.Width - flpPhien.PreferredSize.Width - 12;
+                lnkDangXuat.Click += lnkDangXuat_Click;
+
+                DanhMucDb.KhoiTaoPhien();
+                PhanQuyenMenu();
+                KhoiTaoForm();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không khởi tạo được frmDonViTinh:\n" + ex.Message +
+                    "\n\nKiểm tra: chuỗi kết nối trong App.config, tên bảng/cột và dữ liệu mẫu.",
+                    "Lỗi khởi tạo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void KhoiTaoForm()
+        {
             // Mọi vai trò đều được mở form; chỉ ADMIN/KHO được thao tác ghi dữ liệu
-            chiTraCuu = !FunctionsNam.CoQuyen(QuyenQuanLy);
+            chiTraCuu = !FunctionsQTung.CoQuyen(QuyenQuanLy);
 
             cboLocTrangThai.SelectedIndex = 0;
             dgvDonViTinh.AutoGenerateColumns = true;
@@ -93,7 +260,7 @@ namespace QLVanPhongPham
 
             // Đang thêm/sửa thì không cho tìm kiếm hoặc đổi dòng trên lưới để tránh thao tác sai
             btnTimKiem.Enabled = !dangNhap;
-            btnHienThiTatCa.Enabled = !dangNhap;
+            btnHienThiToanBo.Enabled = !dangNhap;
             dgvDonViTinh.Enabled = !dangNhap;
         }
 
@@ -117,11 +284,7 @@ namespace QLVanPhongPham
         /// <summary>QT13: kiểm tra quyền ngay trong mã xử lý, không chỉ dựa vào việc khóa nút.</summary>
         private bool KiemTraQuyen()
         {
-            if (FunctionsNam.CoQuyen(QuyenQuanLy)) return true;
-            MessageBox.Show(
-                "Bạn không có quyền thực hiện thao tác này!\nChỉ Admin và Nhân viên kho được thêm, sửa, xóa đơn vị tính.",
-                "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Stop);
-            return false;
+            return FunctionsQTung.YeuCauQuyen("quản lý đơn vị tính", QuyenQuanLy);
         }
 
         // ==================================================================
@@ -146,12 +309,12 @@ namespace QLVanPhongPham
             else if (cboLocTrangThai.SelectedIndex == 2) sql += " AND TrangThai = 0";
             sql += " ORDER BY MaDVT";
 
-            DataTable tbl = Functions.GetDataToTable(sql, prms.ToArray());
+            DataTable tbl = DanhMucDb.GetDataToTable(sql, prms.ToArray());
 
             dangNapDuLieu = true;
             dgvDonViTinh.DataSource = tbl;
-            dgvDonViTinh.Columns["MaDVT"].HeaderText = "Mã ĐVT";
-            dgvDonViTinh.Columns["TenDVT"].HeaderText = "Tên ĐVT";
+            dgvDonViTinh.Columns["MaDVT"].HeaderText = "Mã đơn vị";
+            dgvDonViTinh.Columns["TenDVT"].HeaderText = "Tên đơn vị";
             dgvDonViTinh.Columns["TenTrangThai"].HeaderText = "Trạng thái";
             dgvDonViTinh.Columns["TrangThai"].Visible = false;        // cột bit chỉ dùng để xử lý, không hiển thị
             dgvDonViTinh.ClearSelection();
@@ -168,7 +331,7 @@ namespace QLVanPhongPham
                                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void btnHienThiTatCa_Click(object sender, EventArgs e)
+        private void btnHienThiToanBo_Click(object sender, EventArgs e)
         {
             txtTuKhoa.Clear();
             cboLocTrangThai.SelectedIndex = 0;
@@ -242,6 +405,8 @@ namespace QLVanPhongPham
 
         private void btnBoQua_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyen()) return;
+
             ResetValues();
             dgvDonViTinh.ClearSelection();
             dgvDonViTinh.CurrentCell = null;
@@ -258,19 +423,19 @@ namespace QLVanPhongPham
             // ---- Kiểm tra dữ liệu đầu vào (Warning) ----
             if (ma == "")
             {
-                CanhBao("Vui lòng nhập mã ĐVT!");
+                CanhBao("Vui lòng nhập mã đơn vị!");
                 txtMaDVT.Focus();
                 return;
             }
             if (!Regex.IsMatch(ma, "^[A-Z0-9_]+$"))
             {
-                CanhBao("Mã ĐVT chỉ gồm chữ cái không dấu, chữ số hoặc dấu gạch dưới, không chứa khoảng trắng!");
+                CanhBao("Mã đơn vị chỉ gồm chữ cái không dấu, chữ số hoặc dấu gạch dưới, không chứa khoảng trắng!");
                 txtMaDVT.Focus();
                 return;
             }
             if (ten == "")
             {
-                CanhBao("Vui lòng nhập tên ĐVT!");
+                CanhBao("Vui lòng nhập tên đơn vị!");
                 txtTenDVT.Focus();
                 return;
             }
@@ -298,12 +463,12 @@ namespace QLVanPhongPham
 
                 if (cheDo == CheDoNhap.ThemMoi)
                 {
-                    Functions.RunSql("INSERT INTO DonViTinh(MaDVT, TenDVT, TrangThai) VALUES(@Ma, @Ten, 1)",
+                    DanhMucDb.RunSql("INSERT INTO DonViTinh(MaDVT, TenDVT, TrangThai) VALUES(@Ma, @Ten, 1)",
                                      new SqlParameter[] { new SqlParameter("@Ma", ma), new SqlParameter("@Ten", ten) });
                 }
                 else
                 {
-                    Functions.RunSql("UPDATE DonViTinh SET TenDVT = @Ten WHERE MaDVT = @Ma",
+                    DanhMucDb.RunSql("UPDATE DonViTinh SET TenDVT = @Ten WHERE MaDVT = @Ma",
                                      new SqlParameter[] { new SqlParameter("@Ten", ten), new SqlParameter("@Ma", ma) });
                 }
             }
@@ -359,7 +524,7 @@ namespace QLVanPhongPham
 
             try
             {
-                Functions.RunSql("DELETE FROM DonViTinh WHERE MaDVT = @Ma",
+                DanhMucDb.RunSql("DELETE FROM DonViTinh WHERE MaDVT = @Ma",
                                  new SqlParameter[] { new SqlParameter("@Ma", ma) });
             }
             catch (SqlException ex)
@@ -407,7 +572,7 @@ namespace QLVanPhongPham
                 if (MessageBox.Show("Bạn có chắc chắn muốn " + hanhDong + " đơn vị tính '" + ten + "' không?" + canhBaoThem,
                                     "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No) return;
 
-                Functions.RunSql("UPDATE DonViTinh SET TrangThai = @TT WHERE MaDVT = @Ma",
+                DanhMucDb.RunSql("UPDATE DonViTinh SET TrangThai = @TT WHERE MaDVT = @Ma",
                                  new SqlParameter[] { new SqlParameter("@TT", trangThaiMoi), new SqlParameter("@Ma", ma) });
             }
             catch (SqlException ex)
@@ -445,7 +610,7 @@ namespace QLVanPhongPham
         // ==================================================================
         private static int DemBanGhi(string sql, params SqlParameter[] prms)
         {
-            DataTable t = Functions.GetDataToTable(sql, prms);
+            DataTable t = DanhMucDb.GetDataToTable(sql, prms);
             return (t.Rows.Count == 0) ? 0 : Convert.ToInt32(t.Rows[0][0]);
         }
     }

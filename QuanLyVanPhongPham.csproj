@@ -48,6 +48,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Class\DanhMucDb.cs" />
     <Compile Include="Class\Functions.cs" />
     <Compile Include="Class\FunctionsDTung.cs" />
     <Compile Include="Class\FunctionsLy.cs" />
@@ -120,12 +121,6 @@
     <Compile Include="Forms\frmQuanLyTaiKhoan.Designer.cs">
       <DependentUpon>frmQuanLyTaiKhoan.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\frmSanPham.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\frmSanPham.Designer.cs">
-      <DependentUpon>frmSanPham.cs</DependentUpon>
-    </Compile>
     <Compile Include="Forms\frmTraHang.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -137,6 +132,12 @@
     </Compile>
     <Compile Include="Forms\frmTrangChu.Designer.cs">
       <DependentUpon>frmTrangChu.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\SanPham.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\SanPham.Designer.cs">
+      <DependentUpon>SanPham.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -171,9 +172,6 @@
     <EmbeddedResource Include="Forms\frmQuanLyTaiKhoan.resx">
       <DependentUpon>frmQuanLyTaiKhoan.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Forms\frmSanPham.resx">
-      <DependentUpon>frmSanPham.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Forms\frmTraHang.resx">
       <DependentUpon>frmTraHang.cs</DependentUpon>
     </EmbeddedResource>
@@ -205,7 +203,9 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Database\" />
-    <Folder Include="Images\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\cuahang.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

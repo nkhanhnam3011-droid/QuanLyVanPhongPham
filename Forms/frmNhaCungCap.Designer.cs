@@ -65,7 +65,7 @@
             this.flpPhien.Controls.Add(this.lblNguoiDung);
             this.flpPhien.Controls.Add(this.label2);
             this.flpPhien.Controls.Add(this.lnkDangXuat);
-            this.flpPhien.Location = new System.Drawing.Point(595, 6);
+            this.flpPhien.Location = new System.Drawing.Point(795, 6);
             this.flpPhien.Name = "flpPhien";
             this.flpPhien.Size = new System.Drawing.Size(193, 13);
             this.flpPhien.TabIndex = 5;
@@ -123,7 +123,7 @@
             this.mnuChinh.Name = "mnuChinh";
             this.mnuChinh.Padding = new System.Windows.Forms.Padding(4, 1, 0, 1);
             this.mnuChinh.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
-            this.mnuChinh.Size = new System.Drawing.Size(800, 24);
+            this.mnuChinh.Size = new System.Drawing.Size(1000, 24);
             this.mnuChinh.TabIndex = 4;
             this.mnuChinh.Text = "menuStrip1";
             // 
@@ -251,11 +251,22 @@
             this.mnuThoat.Size = new System.Drawing.Size(50, 22);
             this.mnuThoat.Text = "Thoát";
             // 
+            this.lblTieuDe = new System.Windows.Forms.Label(); this.lblMaNCC = new System.Windows.Forms.Label(); this.lblTenNCC = new System.Windows.Forms.Label(); this.lblDiaChi = new System.Windows.Forms.Label(); this.lblDienThoai = new System.Windows.Forms.Label();
+            this.txtMaNCC = new System.Windows.Forms.TextBox(); this.txtTenNCC = new System.Windows.Forms.TextBox(); this.txtDiaChi = new System.Windows.Forms.TextBox(); this.txtDienThoai = new System.Windows.Forms.TextBox(); this.txtTimKiem = new System.Windows.Forms.TextBox();
+            this.chkTrangThai = new System.Windows.Forms.CheckBox(); this.btnThem = new System.Windows.Forms.Button(); this.btnSua = new System.Windows.Forms.Button(); this.btnXoa = new System.Windows.Forms.Button(); this.btnLamMoi = new System.Windows.Forms.Button(); this.btnTimKiem = new System.Windows.Forms.Button(); this.dgvNhaCungCap = new System.Windows.Forms.DataGridView();
+            this.lblTieuDe.Text = "QUẢN LÝ NHÀ CUNG CẤP"; this.lblTieuDe.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Bold); this.lblTieuDe.ForeColor = System.Drawing.Color.MidnightBlue; this.lblTieuDe.AutoSize = true; this.lblTieuDe.Location = new System.Drawing.Point(20, 42);
+            this.lblMaNCC.Text = "Mã nhà cung cấp"; this.lblMaNCC.AutoSize = true; this.lblMaNCC.Location = new System.Drawing.Point(25, 91); this.lblTenNCC.Text = "Tên nhà cung cấp"; this.lblTenNCC.AutoSize = true; this.lblTenNCC.Location = new System.Drawing.Point(25, 131); this.lblDiaChi.Text = "Địa chỉ"; this.lblDiaChi.AutoSize = true; this.lblDiaChi.Location = new System.Drawing.Point(500, 91); this.lblDienThoai.Text = "Điện thoại"; this.lblDienThoai.AutoSize = true; this.lblDienThoai.Location = new System.Drawing.Point(500, 131);
+            this.txtMaNCC.Location = new System.Drawing.Point(160, 88); this.txtMaNCC.Size = new System.Drawing.Size(280, 23); this.txtTenNCC.Location = new System.Drawing.Point(160, 128); this.txtTenNCC.Size = new System.Drawing.Size(280, 23); this.txtDiaChi.Location = new System.Drawing.Point(630, 88); this.txtDiaChi.Size = new System.Drawing.Size(320, 23); this.txtDienThoai.Location = new System.Drawing.Point(630, 128); this.txtDienThoai.Size = new System.Drawing.Size(220, 23);
+            this.chkTrangThai.Text = "Đang hoạt động"; this.chkTrangThai.Checked = true; this.chkTrangThai.Location = new System.Drawing.Point(160, 165); this.chkTrangThai.AutoSize = true;
+            this.btnThem.Text = "Thêm"; this.btnThem.Location = new System.Drawing.Point(25, 205); this.btnThem.Size = new System.Drawing.Size(95, 30); this.btnSua.Text = "Sửa"; this.btnSua.Location = new System.Drawing.Point(135, 205); this.btnSua.Size = new System.Drawing.Size(95, 30); this.btnXoa.Text = "Xóa"; this.btnXoa.Location = new System.Drawing.Point(245, 205); this.btnXoa.Size = new System.Drawing.Size(95, 30); this.btnLamMoi.Text = "Làm mới"; this.btnLamMoi.Location = new System.Drawing.Point(355, 205); this.btnLamMoi.Size = new System.Drawing.Size(100, 30);
+            this.txtTimKiem.Location = new System.Drawing.Point(620, 210); this.txtTimKiem.Size = new System.Drawing.Size(220, 23); this.btnTimKiem.Text = "Tìm kiếm"; this.btnTimKiem.Location = new System.Drawing.Point(850, 205); this.btnTimKiem.Size = new System.Drawing.Size(100, 30);
+            this.dgvNhaCungCap.Location = new System.Drawing.Point(25, 255); this.dgvNhaCungCap.Size = new System.Drawing.Size(925, 330); this.dgvNhaCungCap.ReadOnly = true; this.dgvNhaCungCap.AllowUserToAddRows = false; this.dgvNhaCungCap.AllowUserToDeleteRows = false; this.dgvNhaCungCap.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill; this.dgvNhaCungCap.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect; this.dgvNhaCungCap.MultiSelect = false; this.dgvNhaCungCap.BackgroundColor = System.Drawing.Color.White;
+            this.Controls.Add(this.lblTieuDe); this.Controls.Add(this.lblMaNCC); this.Controls.Add(this.lblTenNCC); this.Controls.Add(this.lblDiaChi); this.Controls.Add(this.lblDienThoai); this.Controls.Add(this.txtMaNCC); this.Controls.Add(this.txtTenNCC); this.Controls.Add(this.txtDiaChi); this.Controls.Add(this.txtDienThoai); this.Controls.Add(this.chkTrangThai); this.Controls.Add(this.btnThem); this.Controls.Add(this.btnSua); this.Controls.Add(this.btnXoa); this.Controls.Add(this.btnLamMoi); this.Controls.Add(this.txtTimKiem); this.Controls.Add(this.btnTimKiem); this.Controls.Add(this.dgvNhaCungCap);
             // frmNhaCungCap
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(1000, 650);
             this.Controls.Add(this.flpPhien);
             this.Controls.Add(this.mnuChinh);
             this.MainMenuStrip = this.mnuChinh;
@@ -296,5 +307,10 @@
         private System.Windows.Forms.ToolStripMenuItem mnuBCDoanhThu;
         private System.Windows.Forms.ToolStripMenuItem mnuBCTonKho;
         private System.Windows.Forms.ToolStripMenuItem mnuThoat;
+        private System.Windows.Forms.Label lblTieuDe, lblMaNCC, lblTenNCC, lblDiaChi, lblDienThoai;
+        private System.Windows.Forms.TextBox txtMaNCC, txtTenNCC, txtDiaChi, txtDienThoai, txtTimKiem;
+        private System.Windows.Forms.CheckBox chkTrangThai;
+        private System.Windows.Forms.Button btnThem, btnSua, btnXoa, btnLamMoi, btnTimKiem;
+        private System.Windows.Forms.DataGridView dgvNhaCungCap;
     }
 }

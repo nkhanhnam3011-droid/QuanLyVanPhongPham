@@ -7,60 +7,50 @@ namespace QuanLyVanPhongPham.Class
 {
     public static class FunctionsNam
     {
-        // Lưu thông tin phiên đăng nhập hiện tại (mặc định khi chạy test lẻ)
-        public static string CurrentUserId = "1";
-        public static string CurrentUsername = "banhang";
-        public static string CurrentRole = "BANHANG";
+        // 1. Lưu phiên đăng nhập & phân quyền
+        public static int MaTaiKhoanHienTai { get; private set; }
+        public static string TenDangNhapHienTai { get; private set; } = "";
+        public static string HoTenHienTai { get; private set; } = "";
+        public static string MaVaiTroHienTai { get; private set; } = "";
 
-        // 1. Đồng bộ thông tin phiên đăng nhập từ form Đăng nhập
         public static void SetPhienDangNhap(int maTaiKhoan, string tenDangNhap, string hoTen, string maVaiTro)
         {
-            CurrentUserId = maTaiKhoan.ToString();
-            CurrentUsername = tenDangNhap;
-            CurrentRole = maVaiTro;
+            MaTaiKhoanHienTai = maTaiKhoan;
+            TenDangNhapHienTai = tenDangNhap;
+            HoTenHienTai = hoTen;
+            MaVaiTroHienTai = maVaiTro;
         }
 
-        // 2. Lấy mã người lập dạng số nguyên (an toàn khi test lẻ chưa qua frmDangNhap)
-        public static int LayMaNguoiLap()
-        {
-            if (int.TryParse(CurrentUserId, out int uid) && uid > 0)
-                return uid;
-            return 1;
-        }
-
-        // 3. Kiểm tra quyền theo vai trò (kiểu DTung - hỗ trợ cả mã DB lẫn tên tiếng Việt)
         public static bool CoQuyen(params string[] danhSachVaiTro)
         {
-            if (danhSachVaiTro == null || string.IsNullOrWhiteSpace(CurrentRole))
+            if (danhSachVaiTro == null || string.IsNullOrWhiteSpace(MaVaiTroHienTai))
                 return false;
 
-            string role = CurrentRole.Trim();
             foreach (string vaiTro in danhSachVaiTro)
             {
-                if (string.IsNullOrWhiteSpace(vaiTro)) continue;
-                string vt = vaiTro.Trim();
-
-                if (string.Equals(role, vt, StringComparison.OrdinalIgnoreCase))
-                    return true;
-
-                if ((role.Equals("ADMIN", StringComparison.OrdinalIgnoreCase) && vt.Equals("Admin", StringComparison.OrdinalIgnoreCase)) ||
-                    (role.Equals("Admin", StringComparison.OrdinalIgnoreCase) && vt.Equals("ADMIN", StringComparison.OrdinalIgnoreCase)) ||
-                    (role.Equals("BANHANG", StringComparison.OrdinalIgnoreCase) && vt.Equals("Nhân viên bán hàng", StringComparison.OrdinalIgnoreCase)) ||
-                    (role.Equals("Nhân viên bán hàng", StringComparison.OrdinalIgnoreCase) && vt.Equals("BANHANG", StringComparison.OrdinalIgnoreCase)))
+                if (!string.IsNullOrWhiteSpace(vaiTro) &&
+                    string.Equals(MaVaiTroHienTai.Trim(), vaiTro.Trim(), StringComparison.OrdinalIgnoreCase))
                     return true;
             }
             return false;
         }
 
-        // 4. Kiểm tra quyền ngay tại tầng xử lý và hiện thông báo chặn nếu không hợp lệ
+        // Kiểm tra quyền ngay trong mã lệnh xử lý
         public static bool YeuCauQuyen(string tenThaoTac, params string[] danhSachVaiTro)
         {
             if (CoQuyen(danhSachVaiTro))
                 return true;
 
-            MessageBox.Show("Bạn không có quyền thực hiện thao tác: " + tenThaoTac + "!",
-                "Chặn quyền", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+            MessageBox.Show("Bạn không có quyền thực hiện thao tác: " + tenThaoTac + "!", "Chặn quyền", MessageBoxButtons.OK, MessageBoxIcon.Stop);
             return false;
+        }
+
+        // 2. Lấy mã người lập dạng số nguyên
+        public static int LayMaNguoiLap()
+        {
+            if (MaTaiKhoanHienTai > 0)
+                return MaTaiKhoanHienTai;
+            return 1;
         }
 
         // 5. Tự sinh mã chứng từ nối tiếp (BG001, DB001...)

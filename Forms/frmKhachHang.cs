@@ -1,12 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Data.SqlClient;
 using System.Windows.Forms;
+using QuanLyVanPhongPham.Class;
 
 namespace QuanLyVanPhongPham.Forms
 {
@@ -15,8 +11,6 @@ namespace QuanLyVanPhongPham.Forms
         public frmKhachHang()
         {
             InitializeComponent();
-<<<<<<< Updated upstream
-=======
             Load += frmKhachHang_Load;
             btnThem.Click += btnThem_Click;
             btnSua.Click += btnSua_Click;
@@ -229,7 +223,6 @@ namespace QuanLyVanPhongPham.Forms
                 FunctionsLy.DangXuat();
                 Close();
             }
->>>>>>> Stashed changes
         }
     }
 }

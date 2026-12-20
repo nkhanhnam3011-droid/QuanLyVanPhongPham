@@ -26,14 +26,16 @@ namespace QuanLyVanPhongPham.Forms
                 if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
                     Functions.Connect();
 
-                if (!string.IsNullOrWhiteSpace(FunctionsNam.CurrentUsername))
-                    lblNguoiDung.Text = $"{FunctionsNam.CurrentUsername} ({FunctionsNam.CurrentRole})";
+                lblNguoiDung.Text = FunctionsNam.TenDangNhapHienTai;
+                lnkDangXuat.Click += lnkDangXuat_Click;
 
-                if (!FunctionsNam.YeuCauQuyen("mở Quản lý Báo giá", "ADMIN", "BANHANG", "KHO", "KETOAN"))
+                if (!FunctionsNam.YeuCauQuyen("mở Quản lý Báo giá", "ADMIN", "BANHANG", "KETOAN"))
                 {
                     Close();
                     return;
                 }
+
+                PhanQuyenMenu();
 
                 // Khóa các ô chỉ đọc & căn phải ô tổng tiền giống frmDonBan
                 txtMaCT.ReadOnly = true;
@@ -183,7 +185,7 @@ namespace QuanLyVanPhongPham.Forms
             string sql = @"
                 SELECT bg.MaBaoGia, bg.NgayLap, bg.MaKH,
                        ISNULL(tk.TenDangNhap, CAST(bg.NguoiLap AS NVARCHAR(50))) AS NguoiLap,
-                       bg.TrangThai
+                       bg.TrangThai, bg.LyDoHuy
                 FROM BaoGia bg
                 LEFT JOIN TaiKhoan tk ON bg.NguoiLap = tk.MaTaiKhoan
                 WHERE bg.MaBaoGia = @MaBaoGia";
@@ -204,7 +206,7 @@ namespace QuanLyVanPhongPham.Forms
                 dtpNgayLap.Value = Convert.ToDateTime(r["NgayLap"]);
             txtNguoiLap.Text = Convert.ToString(r["NguoiLap"]);
             txtTrangThai.Text = Convert.ToString(r["TrangThai"]);
-            txtLyDoHuy.Text = "";
+            txtLyDoHuy.Text = Convert.ToString(r["LyDoHuy"]);
 
             string maKH = Convert.ToString(r["MaKH"]);
             if (!string.IsNullOrEmpty(maKH))
@@ -463,7 +465,7 @@ namespace QuanLyVanPhongPham.Forms
 
             txtMaCT.Text = maBaoGiaDangChon;
             dtpNgayLap.Value = DateTime.Today;
-            txtNguoiLap.Text = FunctionsNam.CurrentUsername;
+            txtNguoiLap.Text = FunctionsNam.TenDangNhapHienTai;
             txtTrangThai.Text = "Mới lập";
 
             CapNhatNut();
@@ -507,29 +509,34 @@ namespace QuanLyVanPhongPham.Forms
 
             string maKH = cboKhachHang.SelectedValue.ToString();
             int nguoiLapId = FunctionsNam.LayMaNguoiLap();
+            decimal tongTien = 0;
+            foreach (DataRow r in tblChiTiet.Rows)
+                tongTien += Convert.ToDecimal(r["ThanhTien"]);
 
             SqlTransaction tran = Functions.Conn.BeginTransaction();
             try
             {
                 if (dangLapMoi)
                 {
-                    string sqlInsertBG = @"INSERT INTO BaoGia(MaBaoGia, NgayLap, MaKH, NguoiLap, TrangThai)
-                                           VALUES(@MaBaoGia, @NgayLap, @MaKH, @NguoiLap, N'Mới lập')";
+                    string sqlInsertBG = @"INSERT INTO BaoGia(MaBaoGia, NgayLap, MaKH, NguoiLap, TrangThai, TongTien)
+                                           VALUES(@MaBaoGia, @NgayLap, @MaKH, @NguoiLap, N'Mới lập', @TongTien)";
                     using (SqlCommand cmdBG = new SqlCommand(sqlInsertBG, Functions.Conn, tran))
                     {
                         cmdBG.Parameters.Add("@MaBaoGia", SqlDbType.NVarChar).Value = maBG;
                         cmdBG.Parameters.Add("@NgayLap", SqlDbType.DateTime).Value = dtpNgayLap.Value.Date;
                         cmdBG.Parameters.Add("@MaKH", SqlDbType.NVarChar).Value = maKH;
                         cmdBG.Parameters.Add("@NguoiLap", SqlDbType.Int).Value = nguoiLapId;
+                        cmdBG.Parameters.Add("@TongTien", SqlDbType.Decimal).Value = tongTien;
                         cmdBG.ExecuteNonQuery();
                     }
                 }
                 else
                 {
-                    string sqlUpd = "UPDATE BaoGia SET MaKH = @MaKH WHERE MaBaoGia = @MaBaoGia AND TrangThai = N'Mới lập'";
+                    string sqlUpd = "UPDATE BaoGia SET MaKH = @MaKH, TongTien = @TongTien WHERE MaBaoGia = @MaBaoGia AND TrangThai = N'Mới lập'";
                     using (SqlCommand cmdUpd = new SqlCommand(sqlUpd, Functions.Conn, tran))
                     {
                         cmdUpd.Parameters.AddWithValue("@MaKH", maKH);
+                        cmdUpd.Parameters.AddWithValue("@TongTien", tongTien);
                         cmdUpd.Parameters.AddWithValue("@MaBaoGia", maBG);
                         if (cmdUpd.ExecuteNonQuery() == 0)
                             throw new Exception("Báo giá không còn ở trạng thái 'Mới lập'.");
@@ -582,6 +589,9 @@ namespace QuanLyVanPhongPham.Forms
 
         private void btnBoQua_Click(object sender, EventArgs e)
         {
+            if (!FunctionsNam.YeuCauQuyen("bỏ qua thay đổi báo giá", "ADMIN", "BANHANG"))
+                return;
+
             maBaoGiaDangChon = "";
             Load_DataGridView();
         }
@@ -663,12 +673,15 @@ namespace QuanLyVanPhongPham.Forms
             string maDB = FunctionsNam.TaoMaTuDong("DB", "DonBan", "MaDonBan");
             int nguoiLapId = FunctionsNam.LayMaNguoiLap();
             string maKH = cboKhachHang.SelectedValue.ToString();
+            decimal tongTien = 0;
+            foreach (DataRow r in tblChiTiet.Rows)
+                tongTien += Convert.ToDecimal(r["ThanhTien"]);
 
             SqlTransaction tran = Functions.Conn.BeginTransaction();
             try
             {
-                string sqlDB = @"INSERT INTO DonBan(MaDonBan, NgayLap, MaKH, LoaiDon, MaBaoGia, NguoiLap, TrangThai)
-                                 VALUES(@MaDonBan, @NgayLap, @MaKH, N'Bán lẻ', @MaBaoGia, @NguoiLap, N'Nháp')";
+                string sqlDB = @"INSERT INTO DonBan(MaDonBan, NgayLap, MaKH, LoaiDon, MaBaoGia, NguoiLap, TrangThai, TongTien)
+                                 VALUES(@MaDonBan, @NgayLap, @MaKH, N'Bán lẻ', @MaBaoGia, @NguoiLap, N'Nháp', @TongTien)";
                 using (SqlCommand cmdDB = new SqlCommand(sqlDB, Functions.Conn, tran))
                 {
                     cmdDB.Parameters.Add("@MaDonBan", SqlDbType.NVarChar).Value = maDB;
@@ -676,6 +689,7 @@ namespace QuanLyVanPhongPham.Forms
                     cmdDB.Parameters.Add("@MaKH", SqlDbType.NVarChar).Value = maKH;
                     cmdDB.Parameters.Add("@MaBaoGia", SqlDbType.NVarChar).Value = maBG;
                     cmdDB.Parameters.Add("@NguoiLap", SqlDbType.Int).Value = nguoiLapId;
+                    cmdDB.Parameters.Add("@TongTien", SqlDbType.Decimal).Value = tongTien;
                     cmdDB.ExecuteNonQuery();
                 }
 
@@ -716,8 +730,7 @@ namespace QuanLyVanPhongPham.Forms
                 MessageBox.Show($"Đã tạo Đơn bán nháp [{maDB}] từ báo giá [{maBG}]! Chuyển sang form Đơn bán.",
                     "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                // Nếu frmDonBan đã có constructor nhận mã đơn thì đổi thành: new frmDonBan(maDB)
-                frmDonBan frmDB = new frmDonBan();
+                frmDonBan frmDB = new frmDonBan(maDB);
                 Hide();
                 frmDB.ShowDialog();
                 Close();
@@ -760,14 +773,13 @@ namespace QuanLyVanPhongPham.Forms
                 if (Functions.Conn == null || Functions.Conn.State != ConnectionState.Open)
                     Functions.Connect();
 
-                // Nếu bảng BaoGia trong SQL có cột LyDoHuy thì đổi thành:
-                // SET TrangThai = N'Đã hủy', LyDoHuy = @LyDoHuy và thêm cmd.Parameters.AddWithValue("@LyDoHuy", lyDo.Trim());
                 string sql = @"UPDATE BaoGia
-                               SET TrangThai = N'Đã hủy'
+                               SET TrangThai = N'Đã hủy', LyDoHuy = @LyDoHuy
                                WHERE MaBaoGia = @MaBaoGia
                                  AND TrangThai IN (N'Mới lập', N'Khách đặt hàng')";
                 using (SqlCommand cmd = new SqlCommand(sql, Functions.Conn))
                 {
+                    cmd.Parameters.AddWithValue("@LyDoHuy", lyDo.Trim());
                     cmd.Parameters.AddWithValue("@MaBaoGia", maBaoGiaDangChon);
                     if (cmd.ExecuteNonQuery() == 0)
                     {
@@ -789,6 +801,33 @@ namespace QuanLyVanPhongPham.Forms
         private void btnDong_Click(object sender, EventArgs e)
         {
             Close();
+        }
+
+        // 6. Phân quyền thanh menu và đăng xuất (giống Đ Tùng)
+
+        private void PhanQuyenMenu()
+        {
+            mnuTaiKhoan.Visible = FunctionsNam.CoQuyen("ADMIN");
+            mnuKhachHang.Visible = FunctionsNam.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuNhaCungCap.Visible = FunctionsNam.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBaoGia.Visible = FunctionsNam.CoQuyen("ADMIN", "BANHANG", "KETOAN");
+            mnuPhieuNhap.Visible = FunctionsNam.CoQuyen("ADMIN", "KHO", "KETOAN");
+            mnuBCDoanhThu.Visible = FunctionsNam.CoQuyen("ADMIN", "KETOAN");
+        }
+
+        private void lnkDangXuat_Click(object sender, EventArgs e)
+        {
+            if (this.Owner is frmTrangChu)
+            {
+                mnuDangXuat.PerformClick();
+                return;
+            }
+
+            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FunctionsLy.DangXuat();
+                Close();
+            }
         }
     }
 }

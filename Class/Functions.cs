@@ -15,8 +15,7 @@ namespace QuanLyVanPhongPham.Class
         {
             if (Conn == null)
             {
-                string chuoiKetNoi =
-                    ConfigurationManager.ConnectionStrings["QLVPP"].ConnectionString;
+                string chuoiKetNoi = ConfigurationManager.ConnectionStrings["QLVPP"].ConnectionString;
 
                 Conn = new SqlConnection(chuoiKetNoi);
             }
@@ -111,7 +110,7 @@ namespace QuanLyVanPhongPham.Class
             }
         }
 
-        // 8. Xóa bản ghi, giữ tên hàm quen thuộc trong giáo trình
+        // 8. Xóa bản ghi
         public static int RunSqlDel(string sql, params SqlParameter[] thamSo)
         {
             return RunSql(sql, thamSo);

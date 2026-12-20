@@ -1,6 +1,7 @@
-﻿using QLVanPhongPham;
-using QuanLyVanPhongPham.Class;
+﻿using QuanLyVanPhongPham.Class;
 using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace QuanLyVanPhongPham.Forms
@@ -20,6 +21,7 @@ namespace QuanLyVanPhongPham.Forms
 
         private void frmTrangChu_Load(object sender, EventArgs e)
         {
+            CapNhatThongTinPhien();
             mnuDangXuat.Click += mnuDangXuat_Click;
             lnkDangXuat.Click += mnuDangXuat_Click;
 
@@ -32,10 +34,46 @@ namespace QuanLyVanPhongPham.Forms
             }
         }
 
+        private void CapNhatThongTinPhien()
+        {
+            string tenHienThi = !string.IsNullOrWhiteSpace(FunctionsLy.HoTen)
+                ? FunctionsLy.HoTen
+                : (!string.IsNullOrWhiteSpace(FunctionsLy.TenDangNhap) ? FunctionsLy.TenDangNhap : "Người dùng");
+
+            string tenDangNhap = !string.IsNullOrWhiteSpace(FunctionsLy.TenDangNhap)
+                ? FunctionsLy.TenDangNhap
+                : "admin";
+
+            string maVaiTro = FunctionsLy.MaVaiTro ?? "";
+            string tenVaiTro;
+            switch (maVaiTro.Trim().ToUpper())
+            {
+                case "ADMIN":
+                    tenVaiTro = "Quản trị viên (ADMIN)";
+                    break;
+                case "BANHANG":
+                    tenVaiTro = "Nhân viên bán hàng (BANHANG)";
+                    break;
+                case "KHO":
+                    tenVaiTro = "Nhân viên kho (KHO)";
+                    break;
+                case "KETOAN":
+                    tenVaiTro = "Kế toán (KETOAN)";
+                    break;
+                default:
+                    tenVaiTro = string.IsNullOrWhiteSpace(maVaiTro) ? "Chưa xác định" : maVaiTro;
+                    break;
+            }
+
+            lblLoiChao.Text = $"Xin chào, {tenHienThi}";
+            lblVaiTro.Text = $"Vai trò: {tenVaiTro}";
+            lblPhienDangNhap.Text = $"Phiên: {DateTime.Now:dd/MM/yyyy - HH:mm}";
+            lblNguoiDung.Text = tenDangNhap;
+        }
         private void ApDungPhanQuyenMenu()
         {
-            // Dùng biến bool thay vì đọc lại .Visible trong Form_Load (vì khi Form chưa hiện, .Visible luôn trả về false)
-            mnuTaiKhoan.Visible = FunctionsLy.CoQuyen("QuanLyTaiKhoan", "TraCuu");
+            bool xemTaiKhoan = FunctionsLy.CoQuyen("QuanLyTaiKhoan", "TraCuu");
+            mnuTaiKhoan.Visible = xemTaiKhoan;
 
             bool xemSanPham = FunctionsLy.CoQuyen("HangHoa", "TraCuu");
             bool xemKhachHang = FunctionsLy.CoQuyen("KhachHang", "TraCuu");
@@ -60,6 +98,18 @@ namespace QuanLyVanPhongPham.Forms
             mnuBCDoanhThu.Visible = xemBCDoanhThu;
             mnuBCTonKho.Visible = xemBCTonKho;
             mnuBaoCao.Visible = xemBCDoanhThu || xemBCTonKho;
+
+            // Ẩn/hiện các nút truy cập nhanh theo đúng quyền của tài khoản đang đăng nhập
+            btnTaiKhoan.Visible = xemTaiKhoan;
+            btnSanPham.Visible = xemSanPham;
+            btnKhachHang.Visible = xemKhachHang;
+            btnNhaCungCap.Visible = xemNCC;
+            btnBaoGia.Visible = xemBaoGia;
+            btnDonBan.Visible = xemDonBan;
+            btnPhieuNhap.Visible = xemPhieuNhap;
+            btnTraHang.Visible = xemTraHang;
+            btnBCDoanhThu.Visible = xemBCDoanhThu;
+            btnBCTonKho.Visible = xemBCTonKho;
         }
 
         private void mnuDangXuat_Click(object sender, EventArgs e)

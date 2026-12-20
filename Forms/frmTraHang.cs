@@ -72,7 +72,7 @@ namespace QuanLyVanPhongPham.Forms
             Functions.FillCombo(sql, cboDonBan, "MaDonBan", "HienThi");
             dangNap = false;
         }
-
+        // khối 3 trái 
         private void Load_DonBanGoc(string maDonBan)
         {
             if (maDonBan == null)
@@ -120,7 +120,7 @@ namespace QuanLyVanPhongPham.Forms
             cboHangHoa.SelectedIndex = -1;
             dangNap = false;
         }
-
+        // khối 1 
         private void Load_DanhSachPhieuTra()
         {
             List<SqlParameter> thamSo = new List<SqlParameter>();
@@ -182,7 +182,7 @@ namespace QuanLyVanPhongPham.Forms
             dgvDanhSachPhieuTra.CurrentCell = dgvDanhSachPhieuTra.Rows[dongChon].Cells[0];
             HienThiPhieuTra(Convert.ToString(tblDanhSach.Rows[dongChon]["MaPhieuTra"]));
         }
-
+        //khối 3 phải 
         private void Load_ChiTiet(string maPT)
         {
             if (maPT == null)
@@ -211,7 +211,7 @@ namespace QuanLyVanPhongPham.Forms
 
             TinhTongTienHoan();
         }
-
+        // khối 2
         private void HienThiPhieuTra(string maPT)
         {
             string sql = "SELECT pt.MaPhieuTra, pt.NgayLap, pt.MaDonBan, pt.TrangThai, pt.LyDoTra, pt.LyDoHuy, " +

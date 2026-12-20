@@ -85,7 +85,7 @@ namespace QuanLyVanPhongPham.Forms
             dangNap = false;
         }
 
-        private void Load_DanhSachPhieuNhap()
+        private void Load_DanhSachPhieuNhap() // khối 1 tìm kiếm
         {
             List<SqlParameter> thamSo = new List<SqlParameter>();
             string sql = "SELECT pn.MaPhieuNhap, pn.NgayLap, ncc.TenNCC, pn.TongTien, pn.TrangThai " +
@@ -144,7 +144,7 @@ namespace QuanLyVanPhongPham.Forms
             HienThiPhieuNhap(Convert.ToString(tblDanhSach.Rows[dongChon]["MaPhieuNhap"]));
         }
 
-        private void Load_ChiTiet(string maPN)
+        private void Load_ChiTiet(string maPN) // khối 3
         {
             if (maPN == null)
                 maPN = "";
@@ -172,7 +172,7 @@ namespace QuanLyVanPhongPham.Forms
             TinhTongTien();
         }
 
-        private void HienThiPhieuNhap(string maPN)
+        private void HienThiPhieuNhap(string maPN) // khối 2
         {
             string sql = "SELECT pn.MaPhieuNhap, pn.NgayLap, pn.MaNCC, pn.TrangThai, pn.LyDoHuy, " +
                          "(tkLap.TenDangNhap + ' - ' + tkLap.HoTen) AS TenNguoiLap, " +

@@ -290,6 +290,7 @@ INSERT INTO HangHoa (MaHang, TenHang, MaLoai, MaDVT, GiaBan, SoLuongTon, MucTonT
 ('HH05', N'Bút xóa nước (ngừng bán)',  'LH01', 'DV01', 18000,  8,  5, 0);
 
 INSERT INTO KhachHang (MaKH, TenKH, DiaChi, DienThoai, TrangThai) VALUES
+('KHLE', N'Khách lẻ',                 NULL,                               NULL,         1),
 ('KH01', N'Công ty TNHH An Phát',   N'12 Chùa Bộc, Đống Đa, Hà Nội',   '0901000001', 1),
 ('KH02', N'Nguyễn Minh Anh',        N'45 Cầu Giấy, Hà Nội',            '0901000002', 1),
 ('KH03', N'Trường THCS Chu Văn An', N'17 Thụy Khuê, Tây Hồ, Hà Nội',   '0901000003', 1);

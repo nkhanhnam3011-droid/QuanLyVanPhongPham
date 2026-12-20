@@ -9,6 +9,7 @@ namespace QuanLyVanPhongPham.Forms
 {
     public partial class frmDonBan : Form
     {
+        private const string MaKhachLe = "KHLE";
         private DataTable tblDonBan;
         private DataTable tblChiTiet;
         private string maDonDangChon = "";
@@ -64,7 +65,9 @@ namespace QuanLyVanPhongPham.Forms
                 cboLoaiDon.Items.AddRange(new object[] { "Bán lẻ", "Bán sỉ" });
                 cboLoaiDon.SelectedIndex = 0;
 
-                Functions.FillCombo("SELECT MaKH, TenKH FROM KhachHang WHERE TrangThai = 1 ORDER BY TenKH",
+                DamBaoKhachLe();
+                Functions.FillCombo(
+                    "SELECT MaKH, TenKH FROM KhachHang WHERE TrangThai = 1 ORDER BY CASE WHEN MaKH = 'KHLE' THEN 0 ELSE 1 END, TenKH",
                     cboKhachHang, "MaKH", "TenKH");
                 cboKhachHang.SelectedIndex = -1;
 
@@ -81,6 +84,15 @@ namespace QuanLyVanPhongPham.Forms
         }
 
         // 1. Nạp dữ liệu lên ComboBox và DataGridView
+
+        private void DamBaoKhachLe()
+        {
+            string sql = @"IF NOT EXISTS (SELECT 1 FROM KhachHang WHERE MaKH = @MaKH)
+                           INSERT INTO KhachHang (MaKH, TenKH, TrangThai) VALUES (@MaKH, N'Khách lẻ', 1)
+                           ELSE
+                           UPDATE KhachHang SET TrangThai = 1 WHERE MaKH = @MaKH AND TrangThai = 0";
+            Functions.RunSql(sql, new SqlParameter("@MaKH", MaKhachLe));
+        }
 
         private void Load_DataGridView()
         {
@@ -459,11 +471,16 @@ namespace QuanLyVanPhongPham.Forms
             txtMaCT.Text = maDonDangChon;
             dtpNgayLap.Value = DateTime.Today;
             cboLoaiDon.SelectedIndex = 0;
+<<<<<<< Updated upstream
             txtNguoiLap.Text = FunctionsNam.CurrentUsername;
+=======
+            cboKhachHang.SelectedValue = MaKhachLe;
+            txtNguoiLap.Text = FunctionsNam.TenDangNhapHienTai;
+>>>>>>> Stashed changes
             txtTrangThai.Text = "Nháp";
 
             CapNhatNut();
-            cboKhachHang.Focus();
+            cboMatHang.Focus();
         }
 
         private void btnLuu_Click(object sender, EventArgs e)
@@ -473,6 +490,10 @@ namespace QuanLyVanPhongPham.Forms
             {
                 MessageBox.Show("Chỉ được lưu đơn bán ở trạng thái 'Nháp'!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
+            }
+            if (cboLoaiDon.Text == "Bán lẻ" && (cboKhachHang.SelectedIndex == -1 || cboKhachHang.SelectedValue == null))
+            {
+                cboKhachHang.SelectedValue = MaKhachLe;
             }
             if (cboKhachHang.SelectedIndex == -1 || cboKhachHang.SelectedValue == null)
             {
